@@ -12,6 +12,11 @@
 # fault. Fix with a temporary exact `==` pin carrying its removal
 # condition — never by widening the range.
 pytest-homeassistant-custom-component>=0.13.375,<0.14
+# TEMPORARY cap. PHACC 0.13.375 patches habluetooth.util.recover_adapter,
+# which habluetooth 10 removed, so every test errors at setup. PHACC leaves
+# habluetooth unpinned (HA 2026.10.4 itself ships 7.1.2). Remove the cap
+# once a PHACC release works with habluetooth 10.
+habluetooth<10
 
 # Not pinned by PHACC, so ours to govern. Exact by design: the `rev:`
 # values in .pre-commit-config.yaml must equal these or the local gate
