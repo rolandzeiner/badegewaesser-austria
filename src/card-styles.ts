@@ -15,8 +15,9 @@ import { css } from "lit";
  */
 export const cardStyles = css`
   :host {
-    /* Required for light-dark() below to resolve against HA's active theme. */
-    color-scheme: light dark;
+    /* No color-scheme here. Home Assistant sets it on the document from the
+       active theme and light-dark() below resolves against that; declaring
+       "light dark" would hand the choice to the OS setting instead. */
 
     /* Brand accent. Deep lake teal rather than pool blue: Austrian bathing
        lakes read green-teal, and this hue also has to sit beside the success
