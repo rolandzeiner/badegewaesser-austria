@@ -138,9 +138,9 @@ async def async_setup_entry(
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Single reload owner. Pairing this listener with a reloading config-flow
-    # method (`async_update_reload_and_abort`) is deprecated in HA 2026.6 and
-    # a hard error in 2026.12, so the options flow uses the non-reloading
-    # variant and lets this listener do the work.
+    # method (`async_update_reload_and_abort`) reloads twice, and HA has
+    # logged it as deprecated since 2026.6, so the options flow uses the
+    # non-reloading variant and lets this listener do the work.
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
 

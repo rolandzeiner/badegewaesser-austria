@@ -254,8 +254,8 @@ class BadegewaesserConfigFlow(ConfigFlow, domain=DOMAIN):
 
         await self.async_set_unique_id(site_id)
         # `reload_on_update=False` keeps a single reload owner: the update
-        # listener in __init__.py. Pairing this with a reloading flow method is
-        # deprecated in HA 2026.6 and a hard error in 2026.12.
+        # listener in __init__.py. A reloading flow method next to it reloads
+        # twice.
         self._abort_if_unique_id_configured(reload_on_update=False)
         return self.async_create_entry(title=site.name, data={CONF_SITE_ID: site_id})
 

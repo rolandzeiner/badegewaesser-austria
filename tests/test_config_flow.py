@@ -313,9 +313,8 @@ async def test_options_change_reloads_the_entry(
     """The update listener is the single reload owner.
 
     The flow deliberately uses `async_create_entry`, not a reloading variant:
-    pairing an update listener with `async_update_reload_and_abort` is
-    deprecated in HA 2026.6 and a hard error in 2026.12, and double-reloads
-    today.
+    pairing an update listener with `async_update_reload_and_abort` reloads
+    twice, and HA has logged it as deprecated since 2026.6.
     """
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
