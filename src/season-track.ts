@@ -427,6 +427,13 @@ export const seasonTrackStyles = css`
     font-family: var(--ha-font-family-body, inherit);
   }
 
+  /* The axis starts mid-May, so May and June sit 18px apart there. */
+  @container (max-width: 220px) {
+    .month:first-of-type {
+      display: none;
+    }
+  }
+
   /* Text tokens, never the mark's colour: the dot carries identity, the
      label only the value. The latest reads in full ink, the others quieter. */
   .value-label {

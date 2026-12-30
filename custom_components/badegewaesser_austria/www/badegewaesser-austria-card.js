@@ -136,6 +136,7 @@ color: #fff;
 }
 .hero-photo {
 position: relative;
+overflow: clip;
 transition: translate var(--hero-slide) ease-in-out;
 }
 .hero-img {
@@ -614,6 +615,40 @@ display: none;
 display: block;
 }
 }
+@container (max-width: 220px) {
+.tiles,
+.header {
+grid-template-columns: minmax(0, 1fr);
+}
+.header {
+grid-template-areas:
+"title"
+"temperature"
+"meta";
+}
+.reading {
+justify-self: start;
+}
+.header .sampled {
+margin-inline-start: 0;
+}
+.closure {
+flex-wrap: wrap;
+}
+.hero-img {
+min-height: 11rem;
+}
+.hero-caption {
+grid-template-columns: minmax(0, 1fr);
+grid-template-areas:
+"title"
+"temperature"
+"place";
+}
+.hero-temperature {
+justify-self: start;
+}
+}
 @media (prefers-reduced-motion: reduce) {
 *,
 *::before,
@@ -760,6 +795,11 @@ pointer-events: all;
 fill: var(--secondary-text-color);
 font-size: 10px;
 font-family: var(--ha-font-family-body, inherit);
+}
+@container (max-width: 220px) {
+.month:first-of-type {
+display: none;
+}
 }
 .value-label {
 fill: var(--secondary-text-color);

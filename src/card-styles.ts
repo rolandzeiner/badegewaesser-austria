@@ -137,6 +137,9 @@ export const cardStyles = css`
      Positioned, so the caption and the shading stay on it as it moves. */
   .hero-photo {
     position: relative;
+    /* A long name in a narrow card makes the caption taller than the photo.
+       Clipped here, or its fade darkens the update banner above. */
+    overflow: clip;
     transition: translate var(--hero-slide) ease-in-out;
   }
 
@@ -849,6 +852,45 @@ export const cardStyles = css`
     }
     .reading-block.hero-fallback {
       display: block;
+    }
+  }
+
+  /* Half a section on a phone, about 165px. Everything that shares a row
+     above goes one under the other here: two tiles leave 58px each, and
+     "Ausgezeichnet" alone takes 107. */
+  @container (max-width: 220px) {
+    .tiles,
+    .header {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .header {
+      grid-template-areas:
+        "title"
+        "temperature"
+        "meta";
+    }
+    .reading {
+      justify-self: start;
+    }
+    .header .sampled {
+      margin-inline-start: 0;
+    }
+    .closure {
+      flex-wrap: wrap;
+    }
+    /* Taller, so the caption's extra row stays clear of the round buttons. */
+    .hero-img {
+      min-height: 11rem;
+    }
+    .hero-caption {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "temperature"
+        "place";
+    }
+    .hero-temperature {
+      justify-self: start;
     }
   }
 
