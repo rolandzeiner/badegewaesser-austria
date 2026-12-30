@@ -494,10 +494,6 @@ class BadegewaesserClient:
         """Digest of the last document that was actually parsed."""
         return self._digest
 
-    def reset_cache(self) -> None:
-        """Forget the digest so the next fetch definitely re-parses."""
-        self._digest = None
-
     async def async_fetch(self) -> dict[str, BathingSite] | None:
         """Fetch the document. Returns None when the content is unchanged.
 

@@ -237,17 +237,6 @@ async def test_changed_document_is_reparsed() -> None:
     assert second[NORMAL].name == "Umbenannter See"
 
 
-async def test_reset_cache_forces_a_reparse() -> None:
-    """Clearing the digest makes the next identical fetch parse again."""
-    body = fixture_bytes()
-    client = BadegewaesserClient(make_session(body, body), USER_AGENT)
-
-    await client.async_fetch()
-    client.reset_cache()
-
-    assert await client.async_fetch() is not None
-
-
 # --- transport errors ------------------------------------------------------
 
 

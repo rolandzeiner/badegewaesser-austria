@@ -257,7 +257,6 @@ RATING_STATES: Final = {
 # The same tutorial independently corroborates D = sample date, S = Sichttiefe
 # in metres, E = intestinal enterococci and E_C = E. coli, which is a useful
 # second source for the field meanings this parser relies on.
-SAMPLE_ASSESSMENT_IS_UNDOCUMENTED: Final = True
 
 # On-screen attribution. CC BY 3.0 AT asks for attribution "in the manner
 # specified by the author"; naming AGES and the licence does that, and AGES is

@@ -186,13 +186,6 @@ export function seasonTrackDescription(options: SeasonTrackOptions): string {
     .join(", ");
 }
 
-/** Fraction of the axis where the newest sample sits, for label anchoring. */
-export function latestFraction(samples: readonly SeasonSample[]): number {
-  const last = samples.at(-1);
-  const date = last ? parseDate(last.date) : null;
-  return date ? seasonFraction(date) : 1;
-}
-
 /** The plotted reading as a number or null, whatever the sample lacks. */
 function readerOf(options: SeasonTrackOptions): (sample: SeasonSample) => number | null {
   const read = options.read ?? ((sample: SeasonSample) => sample.water_temperature);

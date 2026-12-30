@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 
-import { labelRows, latestFraction, seasonFraction, seasonTrackDescription } from "./season-track";
+import { labelRows, seasonFraction, seasonTrackDescription } from "./season-track";
 
 const at = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -58,20 +58,6 @@ describe("seasonFraction", () => {
     // Zero of 1362 live samples fall after 31 August, but a stray one would
     // still be shown rather than silently dropped.
     expect(seasonFraction(at("2026-09-20"))).toBe(1);
-  });
-});
-
-describe("latestFraction", () => {
-  it("anchors to the newest sample", () => {
-    const samples = [
-      { date: "2026-06-01", water_temperature: 19 },
-      { date: "2026-08-20", water_temperature: 26.2 },
-    ];
-    expect(latestFraction(samples)).toBeCloseTo(seasonFraction(at("2026-08-20")));
-  });
-
-  it("falls back to the end of the axis with no samples", () => {
-    expect(latestFraction([])).toBe(1);
   });
 });
 
