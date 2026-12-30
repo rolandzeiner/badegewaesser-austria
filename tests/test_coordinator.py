@@ -74,7 +74,7 @@ def hours(coordinator: BadegewaesserCoordinator) -> float:
         (date(2026, 6, 15), True),  # BGewV § 4 start
         (date(2026, 8, 31), True),  # BGewV § 4 end
         (date(2026, 9, 1), False),  # day after
-        (date(2026, 9, 22), False),  # the day the card wrongly said "läuft"
+        (date(2026, 9, 22), False),  # in season under the German definition
         (date(2026, 5, 26), False),  # earliest sample of the year — pre-season
         (date(2026, 1, 15), False),  # deep winter
     ],
@@ -85,10 +85,7 @@ def test_legal_bathing_season(day: date, expected: bool) -> None:
     Badegewässerverordnung § 4: "Die Badesaison ist der Zeitraum vom 15. Juni
     bis 31. August eines jeden Kalenderjahres."
 
-    This was 15 May to 30 September until 2026-09-22 — the GERMAN definition,
-    applied to an Austrian integration by mistake. The symptom was the card
-    reporting "Badesaison läuft" on 22 September, five weeks after the last
-    sample of the year.
+    Not the GERMAN definition, which runs from 15 May to 30 September.
     """
     assert is_in_season(day) is expected
 
@@ -112,13 +109,13 @@ def test_monitoring_window(day: date, expected: bool) -> None:
     Every bathing water gets one mandated pre-season sample (Anlage 3, "Kurz
     vor Beginn jeder Badesaison ist eine Probenahme vorzunehmen"), and all 260
     of them landed between 26 May and 10 June. Polling on the legal season
-    alone would sleep through every one of them at the 24-hour cadence.
+    alone would sleep through every one of them.
     """
     assert is_monitoring_window(day) is expected
 
 
 def test_the_two_windows_are_not_the_same_thing() -> None:
-    """They answer different questions, and collapsing them caused the bug.
+    """They answer different questions, so neither can stand in for the other.
 
     Either the sensor lies in September, or the poll sleeps through the
     pre-season sample. Both windows end on 31 August; only the start differs.
@@ -311,7 +308,7 @@ async def test_dormant_months_sleep_until_the_window_opens(
 ) -> None:
     """To the minute: local midnight on 15 May, whatever DST did in between.
 
-    Both autumn cases cross the March change to summer time. Subtracting two
+    The autumn cases cross the March change to summer time. Subtracting two
     local times in one zone ignores the offset, which would land at 01:00.
     """
     at(freezer, *now)
@@ -462,11 +459,11 @@ def _entry_asking_for(hass: HomeAssistant, season_hours: int) -> MockConfigEntry
 
 
 async def test_a_changed_option_restarts_a_running_timer(hass: HomeAssistant) -> None:
-    """An options change used to wait out one more poll at the old interval.
+    """An options change must not wait out one more poll at the old interval.
 
-    Out of season that is up to a day before the new cadence applied. With
-    another entry's entities subscribed, the timer is already running on the
-    old interval, so applying the change has to restart it.
+    That could be up to a week. With another entry's entities subscribed, the
+    timer is already running on the old interval, so applying the change has
+    to restart it.
     """
     entry = _entry_asking_for(hass, 12)
     with patch(
@@ -553,8 +550,8 @@ async def test_ensure_fresh_refetches_a_snapshot_older_than_the_cadence(
 ) -> None:
     """The coordinator outlives its entries, and so does its snapshot.
 
-    Remove the last bathing water, add one back weeks later, and the old code
-    served whatever was in memory from when polling stopped.
+    Remove the last bathing water and add one back weeks later: what is in
+    memory dates from when polling stopped.
     """
     session = make_session(fixture_bytes(), fixture_bytes())
     coordinator = build_coordinator(hass, session)
@@ -696,10 +693,10 @@ async def test_success_resets_the_backoff(hass: HomeAssistant) -> None:
 async def test_unchanged_document_returns_the_same_object(
     hass: HomeAssistant,
 ) -> None:
-    """Identity, not just equality — that is what suppresses listener callbacks.
+    """An unchanged document isn't parsed again: the same mapping comes back.
 
-    The coordinator runs with `always_update=False`, so handing back the SAME
-    mapping means no entity writes a state on a poll that changed nothing.
+    The coordinator runs with `always_update=False`, so an equal mapping also
+    means no entity writes a state on a poll that changed nothing.
     """
     body = fixture_bytes()
     coordinator = build_coordinator(hass, make_session(body, body))

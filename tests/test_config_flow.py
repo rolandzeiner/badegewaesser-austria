@@ -290,7 +290,7 @@ async def test_site_that_vanishes_mid_flow_aborts(hass: HomeAssistant) -> None:
 async def test_options_flow_stores_the_season_interval(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
-    """The one setting left: outside the season the schedule is fixed."""
+    """The one setting: outside the season the schedule is fixed."""
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()

@@ -65,8 +65,7 @@ jobs:
     # 2026-09-22, and already documented the same way in
     # evn-smartmeter-austria, which is private permanently.
     #
-    # This repo starts private and flips public at the 1.0.0 release, so the
-    # guard opens the gate automatically with no edit here.
+    # So a private copy of this repo skips the job.
     if: github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
@@ -132,8 +131,7 @@ jobs:
     #
     # No separate guard for a stray backtick inside a Lit css/html template:
     # it ends the template early, and `vp check`'s type-check reports every
-    # shape of that (unknown property, syntax error), which the old regex
-    # guard could not, since it ended each template at the stray backtick.
+    # shape of that (unknown property, syntax error).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -40,7 +40,7 @@ async def test_setup_and_unload(
 async def test_setup_registers_the_device(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
-    """One device per bathing water, present before any entity reports state."""
+    """One device per bathing water, named after it."""
     await setup_entry(hass, config_entry)
 
     device = dr.async_get(hass).async_get_device_by_identifier(
@@ -164,8 +164,7 @@ async def test_a_restart_makes_one_request_for_every_entry(
 ) -> None:
     """Entries set up at once share the fetch the first one starts.
 
-    Each used to find no snapshot yet and fetch on its own: six entries
-    made six requests for the same document, twenty would have made twenty.
+    On its own, each would find no snapshot yet and fetch the same document.
     """
     _in_flight(session, document)
 
@@ -192,8 +191,8 @@ async def test_an_options_change_applies_the_new_interval_at_once(
 ) -> None:
     """The reload an options change triggers must carry the new cadence.
 
-    Before 2026-09-23 the interval was only recomputed after a poll, so the
-    new value waited out one more cycle at the old one.
+    Recomputed only after a poll, the new value would wait out one more cycle
+    at the old one.
     """
     with patch(
         "custom_components.badegewaesser_austria.coordinator.is_monitoring_window",
@@ -247,7 +246,7 @@ async def test_missing_site_raises_a_repair_and_still_loads(
     Deliberately NOT a ConfigEntryError: the site might be back next refresh
     (a partial document) or gone for good (decommissioned). Loading anyway
     means the entities go unavailable and recover on their own, while the
-    repair issue tells the user which of the two it is and what to do.
+    repair issue names both causes and says what to do.
     """
     entry = MockConfigEntry(
         domain=DOMAIN,

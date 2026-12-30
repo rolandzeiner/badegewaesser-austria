@@ -211,11 +211,8 @@ class BadegewaesserConfigFlow(ConfigFlow, domain=DOMAIN):
         if not home_lat and not home_lon:
             return self.async_abort(reason="no_home_location")
 
-        # Sites whose position upstream does not have are excluded rather than
-        # ranked. One of the 260 ships "0"/"0", and taken literally that is
-        # Null Island — roughly 5000 km away, which would make it the single
-        # most distant entry rather than an obviously broken one. The parser
-        # already turned it into None; this is where that pays off.
+        # A site without a position can't be ranked. The one AGES ships as
+        # "0"/"0" has a fallback in api.py; this covers any later one.
         located = [
             site
             for site in sites.values()
@@ -273,9 +270,9 @@ class BadegewaesserConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="unknown_site")
 
         await self.async_set_unique_id(site_id)
-        # `reload_on_update=False` keeps a single reload owner: the update
-        # listener in __init__.py. A reloading flow method next to it reloads
-        # twice.
+        # Without `updates` nothing reloads anyway. The flag keeps it that way
+        # if some are ever passed: the update listener in __init__.py is the
+        # single reload owner.
         self._abort_if_unique_id_configured(reload_on_update=False)
         return self.async_create_entry(title=site.name, data={CONF_SITE_ID: site_id})
 
@@ -293,7 +290,7 @@ class BadegewaesserOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Show and store the in-season interval.
 
-        The only one left: outside the season the schedule is fixed, daily
+        The only setting: outside the season the schedule is fixed, daily
         through September and then nothing until 15 May (see const.py).
         """
         if user_input is not None:
