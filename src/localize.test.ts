@@ -21,9 +21,8 @@ describe("localize", () => {
     expect(localize("card.no_samples", "fi")).toBe("No samples yet this season");
   });
 
-  it("falls back per key, not per catalogue", () => {
-    // A missing string in one translation must show English, not an empty
-    // label — the failure mode that looks like a rendering bug.
+  it("shows the key itself for a string no catalogue has", () => {
+    // Not an empty label, which would look like a rendering bug.
     expect(localize("card.no_such_key", "de")).toBe("card.no_such_key");
   });
 

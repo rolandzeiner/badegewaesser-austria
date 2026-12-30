@@ -200,8 +200,11 @@ describe("rendering", () => {
   });
 
   it("works when anchored to any entity of the bathing water", async () => {
-    const card = await mount({ device: DEVICE });
-    expect(text(card)).toContain("26,2");
+    const hass = makeHass();
+    for (const entity of Object.keys(hass.entities!)) {
+      const card = await mount({ entity }, hass);
+      expect(text(card), entity).toContain("26,2");
+    }
   });
 
   it("renders a below-limit count as a limit, not a measurement", async () => {
@@ -343,13 +346,8 @@ describe("the unreachable notice", () => {
 
 describe("the reading", () => {
   it("is right-aligned rather than proportionally anchored", async () => {
-    // A detour worth recording. An earlier version tried to place the reading
-    // exactly over the newest sample's dot. That cannot work here: the newest
-    // sample is always near the end of the axis (the season closes 31 August),
-    // so a centred label there overflows the card, and the overflow-safe
-    // approximation landed ~60px short — close enough to look like a bug.
-    // Right alignment lands near the dot for the same reason exact anchoring
-    // failed, and reads as a deliberate edge.
+    // Centred over the newest sample's dot it would overflow the card, since
+    // that dot is near the end of the axis for most of the season.
     const card = await mount({ device: DEVICE });
     expect(card.shadowRoot?.querySelector(".reading-row")).toBeNull();
     expect(card.shadowRoot?.querySelector(".header .reading")).not.toBeNull();
@@ -357,8 +355,6 @@ describe("the reading", () => {
   });
 
   it("shares the name's row, and the date the Bundesland's", async () => {
-    // Two rows instead of four: the plain card spent one on the name, one on
-    // the Bundesland, then one each on the temperature and the date.
     const card = await mount({ device: DEVICE });
     const header = card.shadowRoot?.querySelector(".body > .header");
     const classes = (element: Element | null | undefined) =>
@@ -369,9 +365,9 @@ describe("the reading", () => {
     expect(cssRule(".header")).toMatch(/"title temperature"\s*"meta meta"/);
     expect(cssRule(".header")).toMatch(/align-items:\s*last baseline/);
     // The date spans the row, not the temperature's column: as a cell there
-    // it took 130px and squeezed a long name onto three lines at 300px.
+    // it would take 130px and squeeze a long name onto three lines at 300px.
     expect(cssRule(".header .meta")).toMatch(/grid-area:\s*meta/);
-    // Once is enough: the season block no longer repeats the reading or date.
+    // Once is enough: the season block doesn't repeat the reading or date.
     expect(card.shadowRoot?.querySelector(".season .reading-block")).toBeNull();
   });
 
@@ -404,8 +400,8 @@ describe("the season-track tooltip", () => {
     card.shadowRoot!.querySelectorAll<SVGGElement>(".point");
 
   it("uses no native SVG <title>", async () => {
-    // A <title> renders as an unthemed OS tooltip box detached from the card,
-    // which is what it looked like. The in-card tooltip replaces it.
+    // A <title> renders as an unthemed OS tooltip box detached from the card.
+    // The in-card tooltip replaces it.
     const card = await mount({ device: DEVICE });
     expect(card.shadowRoot?.querySelector("svg title")).toBeNull();
   });
@@ -647,11 +643,10 @@ describe("the grid cell", () => {
   // A sections view gives the card a fixed-height cell whenever rows is
   // numeric, and the user causes that by dragging the height handle: a stored
   // grid_options overrides getGridOptions(). Only the PAIR of declarations
-  // makes the card fill that cell instead of painting over the card below
-  // (ha-lovelace-card, references/gotchas.md). This card shipped without
-  // either, the fourth time the portfolio met the bug. The pair is gated on
-  // the layout attribute HA sets, because the add-card picker sets none and
-  // an ungated 100% stretches the preview to the tallest tile in its row.
+  // makes the card fill that cell instead of painting over the card below.
+  // The pair is gated on the layout attribute HA sets, because the add-card
+  // picker sets none and an ungated 100% stretches the preview to the tallest
+  // tile in its row.
   // happy-dom does no layout, so the guard is on the CSS itself.
   //
   // Anchored on the start of a line, so "ha-card" does not match the tail of
@@ -689,7 +684,7 @@ describe("the grid cell", () => {
   });
 
   it("tells masonry its real height, section by section", async () => {
-    // 50px units. Measured: ~9 with everything on; it returned 4 before.
+    // 50px units. Measured: ~9 with everything on.
     const hass = makeHass();
     const plain = await mount({ device: DEVICE }, hass);
     expect(plain.getCardSize()).toBe(5); // no photo entity in this hass

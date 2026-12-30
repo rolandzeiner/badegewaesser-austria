@@ -13,6 +13,7 @@ import type { CSSResult } from "lit";
 import { describe, expect, it } from "vite-plus/test";
 
 import { cardStyles } from "./card-styles";
+import { seasonTrackStyles } from "./season-track";
 
 /** Whether a stylesheet declares the property, comments and
  *  `prefers-color-scheme` media queries aside. */
@@ -22,5 +23,6 @@ const declaresColorScheme = (styles: unknown): boolean =>
 describe("colour scheme", () => {
   it("is inherited by the card", () => {
     expect(declaresColorScheme(cardStyles)).toBe(false);
+    expect(declaresColorScheme(seasonTrackStyles)).toBe(false);
   });
 });

@@ -82,8 +82,8 @@ async def test_season_sensor_flips_without_any_coordinator_update(
     latch on "in season" straight through the winter — with nothing anywhere
     to indicate it was stale.
 
-    This asserts the fix directly: the state flips across the boundary while
-    the request count does not move.
+    So the state has to flip across the boundary while the coordinator
+    publishes nothing.
     """
     await hass.config.async_set_time_zone("Europe/Vienna")
     freezer.move_to(datetime(2026, 8, 31, 12, 0, tzinfo=VIENNA))
@@ -107,7 +107,7 @@ async def test_season_sensor_flips_without_any_coordinator_update(
         "the coordinator published nothing across this window, so the season "
         "flip can only have come from the sensor's own timer"
     )
-    assert session.get.call_count >= 1, "a scheduled refresh did run"
+    assert session.get.call_count >= 2, "a scheduled refresh did run"
 
 
 async def test_season_sensor_flips_back_on_in_june(
