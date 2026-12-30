@@ -1797,3 +1797,47 @@ describe("the version banner", () => {
     expect(text(card)).toContain("26,2");
   });
 });
+
+describe("the narrowest card", () => {
+  /** The body of a container query, as text. happy-dom does no layout. */
+  const query = (css: string, maxWidth: number): string => {
+    const start = css.indexOf(`@container (max-width: ${maxWidth}px)`);
+    return start < 0 ? "" : css.slice(start, css.indexOf("\n  }", start));
+  };
+
+  it("puts the readings and the header's parts one under the other", () => {
+    // Half a section on a phone, which min_columns allows. Two tiles side by
+    // side printed over each other there.
+    const narrow = query(cardStyles.cssText, 220);
+    expect(narrow).toMatch(/\.tiles,\s*\.header \{\s*grid-template-columns: minmax\(0, 1fr\);/);
+    expect(narrow).toMatch(/"title"\s*"temperature"\s*"meta"/);
+    expect(narrow).toMatch(/\.closure \{\s*flex-wrap: wrap;/);
+  });
+
+  it("spaces the track's labels by the width it measured", async () => {
+    let measure: ResizeObserverCallback | undefined;
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          measure = callback;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    try {
+      const card = await mount({ device: DEVICE });
+      const lifted = async (width: number): Promise<string | null | undefined> => {
+        measure?.([{ contentRect: { width } }] as unknown as ResizeObserverEntry[], {} as never);
+        await card.updateComplete;
+        return card.shadowRoot?.querySelector("svg.track")?.getAttribute("style");
+      };
+      expect(await lifted(525)).toBeNull();
+      // 30 and 43 days apart: too close for one row at this width.
+      expect(await lifted(165)).toContain("height");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
