@@ -93,7 +93,7 @@ updates:
       # Dependabot as dependencies in their own right (verified against
       # dependabot-core's pre_commit file_parser). They are deliberately
       # unpinned -- the hook only needs the type stubs importable, and
-      # the real HA version is governed by PHACC in requirements_test.
+      # the real HA version is governed by requirements_test.txt.
       # Ignore them so Dependabot can't introduce a pin here.
       - dependency-name: "homeassistant"
       - dependency-name: "voluptuous"

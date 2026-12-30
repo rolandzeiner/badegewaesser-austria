@@ -180,3 +180,6 @@ custom_components/badegewaesser_austria/photos/
 
 # Release-body drafts stay local: GitHub Releases are the published text.
 release-notes/
+
+# Where the test package keeps the Home Assistant config a test writes to.
+tests/testing_config/

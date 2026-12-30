@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE
 from homeassistant.core import HomeAssistant, State
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.badegewaesser_austria.const import (
     ATTRIBUTION,

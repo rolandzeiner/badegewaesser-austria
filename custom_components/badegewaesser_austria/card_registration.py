@@ -58,8 +58,8 @@ class JSModuleRegistration:
 
     async def async_register(self) -> None:
         """Serve the bundle, then register it if Lovelace is in storage mode."""
-        # `http` is a soft dependency through `after_dependencies`, and PHACC
-        # does not bootstrap it. Skipping is correct in tests and unreachable
+        # `http` is a soft dependency through `after_dependencies`, and the test
+        # package does not bootstrap it. Skipping is correct in tests and unreachable
         # in production, where http is always loaded.
         if getattr(self.hass, "http", None) is None:
             _LOGGER.debug("http component not available; skipping card registration")

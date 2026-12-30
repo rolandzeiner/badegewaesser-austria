@@ -15,7 +15,7 @@ import pytest
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.badegewaesser_austria.card_registration import (
     JSModuleRegistration,
@@ -61,7 +61,7 @@ def attach(hass: HomeAssistant, lovelace: Any) -> None:
 
 
 async def test_registration_is_skipped_without_http(hass: HomeAssistant) -> None:
-    """PHACC does not bootstrap http, and production always has it.
+    """The bare test environment has no http; production always does.
 
     The guard exists so the test environment does not crash on a soft
     dependency; removing it turns every test that loads the integration red.
