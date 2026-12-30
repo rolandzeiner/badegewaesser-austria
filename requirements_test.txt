@@ -7,8 +7,9 @@ pytest-homeassistant>=2026.12.4
 # Used by pytest.ini and not brought along by pytest-homeassistant.
 pytest-cov==7.1.0
 pytest-timeout==2.4.0
-# Not pinned by pytest-homeassistant, so ours to govern. Exact by design: the
-# `rev:` values in .pre-commit-config.yaml must equal these or the local gate
-# lints with a different ruleset than CI. Bump pin and rev in the same commit.
-mypy==2.4.1
-ruff==0.17.6
+# Both exact by design. The mypy hook runs the venv's mypy and follows by
+# itself. The ruff `rev:` in .pre-commit-config.yaml must equal the ruff pin,
+# or the local gate lints with a different ruleset than CI; bump both in the
+# same commit.
+mypy==2.5.0
+ruff==0.17.8
