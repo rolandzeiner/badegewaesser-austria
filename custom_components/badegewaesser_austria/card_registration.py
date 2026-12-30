@@ -3,10 +3,9 @@
 Follows the canonical community guide:
 https://community.home-assistant.io/t/developer-guide-embedded-lovelace-card-in-a-home-assistant-integration/974909
 
-Registration happens once per HA process, from `async_setup` — never from
-`async_setup_entry`. Doing it per entry would re-register the resource with a
-fresh `?v=` on every config entry, and the HA frontend answers that by
-reloading, which with two entries is an endless loop.
+One static path and one resource serve every entry, so registration belongs to
+the HA process, not to a bathing water: `async_setup` does it, and
+`async_setup_entry` only again after the last entry took the resource away.
 """
 
 from __future__ import annotations
@@ -83,7 +82,7 @@ class JSModuleRegistration:
         )
 
     async def _async_register_path(self) -> None:
-        """Serve www/ at URL_BASE."""
+        """Serve the card bundle at CARD_URL."""
         card_path = Path(__file__).parent / "www" / CARD_FILENAME
         if not card_path.is_file():
             _LOGGER.error(
@@ -104,16 +103,16 @@ class JSModuleRegistration:
                 [StaticPathConfig(CARD_URL, str(card_path), True)]
             )
         except RuntimeError:
-            # "Already registered" is the expected result of a reload, not an
-            # error worth surfacing.
+            # The bundle is served at this path already, which is all this is
+            # for: a static path stays registered for the HA process.
             _LOGGER.debug("Static path already registered for %s", CARD_URL)
 
     async def _async_load_resources(self) -> None:
         """Have Lovelace read its stored resource list.
 
         HA reads it only when a client first asks for it. Waiting for that
-        gave the first page opened after an update the old ``?v=`` URL, and
-        with it the old card. HA doesn't guard the read against a second one
+        would give the first page opened after an update the old ``?v=`` URL,
+        and with it the old card. HA doesn't guard the read against a second one
         at the same time: the later one puts the stored list back over
         whatever the first caller has changed since, hence the lock.
         """

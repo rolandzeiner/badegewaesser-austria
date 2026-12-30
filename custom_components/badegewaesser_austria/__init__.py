@@ -20,6 +20,7 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util.hass_dict import HassKey
 
 from .card_registration import JSModuleRegistration
 from .const import CONF_SITE_ID, DOMAIN
@@ -35,6 +36,9 @@ _LOGGER = logging.getLogger(__name__)
 # configuration.yaml is then reported instead of being passed through
 # unvalidated.
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+# Set once the last entry has taken the card's dashboard resource with it.
+_CARD_WITHDRAWN: HassKey[bool] = HassKey(f"{DOMAIN}_card_withdrawn")
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.IMAGE, Platform.SENSOR]
 
@@ -58,10 +62,8 @@ type BadegewaesserConfigEntry = ConfigEntry[BadegewaesserRuntimeData]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Component-level setup: serve and register the Lovelace card.
 
-    Deliberately here and not in `async_setup_entry`. Resource registration is
-    per HA process, not per bathing water: doing it per entry would push a
-    fresh `?v=` to every browser session each time an entry loads, and the
-    frontend answers that by reloading — which with two entries never settles.
+    Here and not in `async_setup_entry`, because one static path and one
+    resource serve every bathing water.
     """
     async_register_websocket_commands(hass)
 
@@ -86,6 +88,11 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: BadegewaesserConfigEntry
 ) -> bool:
     """Set up one bathing water."""
+    # `async_setup` runs once per HA process, so it can't bring the card back
+    # when a bathing water is added after the last one was removed.
+    if hass.data.pop(_CARD_WITHDRAWN, False):
+        await JSModuleRegistration(hass).async_register()
+
     coordinator = await async_get_coordinator(hass)
 
     # Before the freshness check: an options change arrives here through the
@@ -115,10 +122,10 @@ async def async_setup_entry(
     if site is None:
         # Deliberately NOT a ConfigEntryError. A bathing water can disappear
         # from the document because it was decommissioned, or because one
-        # fetch came back partial. Setting up anyway means the entities go
-        # unavailable and recover on their own if the site returns, while the
-        # repair issue tells the user what happened and offers the only action
-        # that actually helps if it is permanent: remove the entry.
+        # fetch came back partial. The entry loads with unavailable entities
+        # and recovers on its own if the site returns, while the repair issue
+        # says what happened and what helps if it is permanent: removing the
+        # entry.
         _LOGGER.warning(
             "Bathing water %s is not in the AGES document; its entities will "
             "stay unavailable until it returns",
@@ -192,6 +199,7 @@ async def async_remove_entry(
     # Nothing is left to report an outage for.
     async_clear_outage(hass)
     await JSModuleRegistration(hass).async_unregister()
+    hass.data[_CARD_WITHDRAWN] = True
 
 
 async def _async_reload_entry(

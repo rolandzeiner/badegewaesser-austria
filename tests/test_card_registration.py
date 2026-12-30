@@ -101,7 +101,7 @@ async def test_yaml_mode_writes_nothing(hass: HomeAssistant) -> None:
 
 
 async def test_matching_version_is_left_alone(hass: HomeAssistant) -> None:
-    """A no-op reload must not push a new URL at every browser session."""
+    """A restart on the same version must not rewrite the resource."""
     lovelace = make_lovelace(items=[{"id": "1", "url": VERSIONED_URL}])
     attach(hass, lovelace)
 
@@ -160,7 +160,7 @@ async def test_missing_bundle_logs_an_error(
 async def test_already_registered_path_is_not_an_error(
     hass: HomeAssistant,
 ) -> None:
-    """A reload re-registers the static path; that RuntimeError is expected."""
+    """Registering twice in one HA process raises; that is expected."""
     lovelace = make_lovelace()
     attach(hass, lovelace)
     hass.http.async_register_static_paths.side_effect = RuntimeError("already")
@@ -344,6 +344,44 @@ async def test_resource_survives_while_another_entry_remains(
         await hass.async_block_till_done()
 
     registration.return_value.async_unregister.assert_awaited_once()
+
+
+async def test_a_bathing_water_added_after_the_last_one_brings_the_card_back(
+    hass: HomeAssistant, hass_storage: dict[str, Any], config_entry: MockConfigEntry
+) -> None:
+    """Without a restart: `async_setup` doesn't run a second time."""
+    assert await async_setup_component(hass, "http", {})
+    resources = _stored_lovelace(hass, hass_storage)
+    await setup_entry(hass, config_entry)
+    assert [item["url"] for item in resources.async_items()] == [VERSIONED_URL]
+
+    await hass.config_entries.async_remove(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert resources.async_items() == []
+
+    again = MockConfigEntry(
+        domain=DOMAIN,
+        title="Neue Donau",
+        data={CONF_SITE_ID: "AT1300002200020010"},
+        unique_id="AT1300002200020010",
+    )
+    await setup_entry(hass, again)
+    assert [item["url"] for item in resources.async_items()] == [VERSIONED_URL]
+
+
+async def test_a_reload_does_not_register_the_card_again(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """The setup of an entry registers only what a removal took away."""
+    await setup_entry(hass, config_entry)
+
+    with patch(
+        "custom_components.badegewaesser_austria.JSModuleRegistration"
+    ) as registration:
+        assert await hass.config_entries.async_reload(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    registration.assert_not_called()
 
 
 async def test_websocket_command_answers_with_the_shipped_version(
