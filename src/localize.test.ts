@@ -32,8 +32,8 @@ describe("localize", () => {
   });
 
   it("substitutes every occurrence of a placeholder", () => {
-    expect(localize("version.mismatch", "en", { card: "1.0.0", integration: "1.1.0" })).toBe(
-      "This card is out of date (1.0.0 instead of 1.1.0).",
-    );
+    // No string repeats a placeholder today; an unknown key comes back as its
+    // own template, which is enough to test the substitution.
+    expect(localize("{name}, {name}", "en", { name: "Lunzer See" })).toBe("Lunzer See, Lunzer See");
   });
 });

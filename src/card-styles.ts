@@ -666,9 +666,10 @@ export const cardStyles = css`
 
   /* -- readings --------------------------------------------------------- */
 
-  /* Two by two at every width, and still no boxes: four readings in four
-     identical rounded tiles is the generic default and reads as a template.
-     Whitespace and the type scale carry the grid. */
+  /* Two by two on all but the narrowest card (see the end), and still no
+     boxes: four readings in four identical rounded tiles is the generic
+     default and reads as a template. Whitespace and the type scale carry the
+     grid. */
   .tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -800,31 +801,6 @@ export const cardStyles = css`
     font-size: var(--ha-font-size-xs, 0.786rem);
     line-height: var(--ha-line-height-condensed, 1.2);
     color: var(--secondary-text-color);
-  }
-
-  /* -- banners ---------------------------------------------------------- */
-
-  .version-banner {
-    display: flex;
-    align-items: center;
-    gap: var(--bade-gap);
-    padding: var(--ha-space-2, 8px) var(--bade-pad-x);
-    background: color-mix(in srgb, var(--bade-warn) 16%, transparent);
-    color: var(--primary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-  }
-
-  .version-banner button {
-    margin-left: auto;
-    font: inherit;
-    color: var(--primary-text-color);
-    background: transparent;
-    border: 1px solid currentColor;
-    border-radius: var(--bade-radius-sm);
-    padding: 4px 10px;
-    cursor: pointer;
-    /* WCAG 2.5.8: the minimum target is 24px, and this one clears it. */
-    min-height: 24px;
   }
 
   /* The table-view twin of the season track: every plotted value is also

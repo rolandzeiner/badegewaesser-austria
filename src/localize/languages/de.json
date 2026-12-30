@@ -38,10 +38,6 @@
     "no_device": "Wähle im Karteneditor ein Badegewässer aus.",
     "device_missing": "Dieses Badegewässer gibt es nicht mehr. Wähle im Karteneditor ein anderes aus."
   },
-  "version": {
-    "mismatch": "Diese Karte ist veraltet ({card} statt {integration}).",
-    "reload": "Neu laden"
-  },
   "editor": {
     "device": "Badegewässer",
     "device_helper": "Welchen See oder Fluss die Karte zeigen soll.",

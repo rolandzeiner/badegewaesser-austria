@@ -38,10 +38,6 @@
     "no_device": "Pick a bathing water in the card editor.",
     "device_missing": "That bathing water no longer exists. Pick another one in the card editor."
   },
-  "version": {
-    "mismatch": "This card is out of date ({card} instead of {integration}).",
-    "reload": "Reload"
-  },
   "editor": {
     "device": "Bathing water",
     "device_helper": "Which lake or river the card should show.",

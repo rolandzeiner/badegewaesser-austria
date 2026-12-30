@@ -14,7 +14,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import "./badegewaesser-austria-card";
 import "./editor";
 import { cardStyles } from "./card-styles";
-import { CARD_TAG } from "./const";
+import { CARD_TAG, CARD_VERSION } from "./const";
 import {
   countTrend,
   mapCardConfig,
@@ -101,6 +101,16 @@ function makeHass(overrides: Partial<HomeAssistant> = {}): HomeAssistant {
     devices: { [DEVICE]: { id: DEVICE, name: "Naturbadesee Königsdorf", model: "Burgenland" } },
     ...overrides,
   };
+}
+
+/** What a failed fetch leaves: every entity unavailable, no attributes. */
+function allUnavailable(keep?: string): HomeAssistant {
+  const hass = makeHass();
+  for (const [entityId, entity] of Object.entries(hass.states)) {
+    if (entityId === keep) continue;
+    hass.states[entityId] = { ...entity, state: "unavailable", attributes: {} };
+  }
+  return hass;
 }
 
 async function mount(
@@ -295,21 +305,11 @@ describe("configuration errors", () => {
 });
 
 describe("the unreachable notice", () => {
-  /** What a failed fetch leaves: every entity unavailable, no attributes. */
-  function unavailableHass(keep?: string): HomeAssistant {
-    const hass = makeHass();
-    for (const [entityId, entity] of Object.entries(hass.states)) {
-      if (entityId === keep) continue;
-      hass.states[entityId] = { ...entity, state: "unavailable", attributes: {} };
-    }
-    return hass;
-  }
-
   const notice = (card: BadegewaesserAustriaCard) =>
     card.shadowRoot?.querySelector<HTMLElement & { title: string }>("ha-alert.unreachable");
 
   it("replaces the empty season with a notice when every entity is unavailable", async () => {
-    const card = await mount({ device: DEVICE }, unavailableHass());
+    const card = await mount({ device: DEVICE }, allUnavailable());
     expect(notice(card)?.getAttribute("alert-type")).toBe("warning");
     expect(notice(card)?.title).toBe("Keine aktuellen Daten von der AGES");
     expect(text(card)).toContain("Einstellungen → Reparaturen");
@@ -319,7 +319,7 @@ describe("the unreachable notice", () => {
   });
 
   it("speaks the user's language", async () => {
-    const hass = unavailableHass();
+    const hass = allUnavailable();
     hass.locale = { language: "en" };
     const card = await mount({ device: DEVICE }, hass);
     expect(notice(card)?.title).toBe("No current data from AGES");
@@ -328,14 +328,14 @@ describe("the unreachable notice", () => {
   it("stays away while any entity still has a state", async () => {
     const card = await mount(
       { device: DEVICE },
-      unavailableHass("sensor.koenigsdorf_water_temperature"),
+      allUnavailable("sensor.koenigsdorf_water_temperature"),
     );
     expect(notice(card)).toBeNull();
     expect(text(card)).toContain("26,2");
   });
 
   it("leaves configuration errors to the error alert", async () => {
-    const card = await mount({}, unavailableHass());
+    const card = await mount({}, allUnavailable());
     expect(notice(card)).toBeNull();
     expect(text(card)).toContain("Karteneditor");
   });
@@ -1753,82 +1753,47 @@ describe("legacy entity-shaped configs", () => {
   });
 });
 
-describe("the version check", () => {
-  const withVersion = (callWS: NonNullable<HomeAssistant["callWS"]>) => makeHass({ callWS });
+// What the banner says and when is covered in version-banner.test.ts.
+describe("the version banner", () => {
+  /** The card's first element, with what the card hands it. */
   const banner = (card: BadegewaesserAustriaCard) =>
-    card.shadowRoot?.querySelector(".version-banner");
+    card.shadowRoot?.querySelector("ha-card")?.firstElementChild as
+      | (HTMLElement & { domain?: string; version?: string; name?: string })
+      | null
+      | undefined;
 
-  it("shows the reload banner when the integration runs another version", async () => {
-    const callWS = vi.fn().mockResolvedValue({ version: "9.9.9" });
-    const card = await mount({ device: DEVICE }, withVersion(callWS));
-    await vi.waitFor(() => expect(banner(card)).not.toBeNull());
-    expect(callWS).toHaveBeenCalledWith({ type: `${PLATFORM}/card_version` });
-    expect(text(card)).toContain("9.9.9");
+  it.each([
+    ["the readings", { device: DEVICE }, makeHass()],
+    ["a configuration error", {}, makeHass()],
+    ["the unreachable notice", { device: DEVICE }, allUnavailable()],
+  ])("comes first in the card with %s", async (_what, config, hass) => {
+    const card = await mount(config, hass);
+    expect(banner(card)?.localName).toMatch(/^rz-version-banner-r\d+$/);
+    expect(banner(card)?.domain).toBe(PLATFORM);
+    expect(banner(card)?.version).toBe(CARD_VERSION);
+    expect(banner(card)?.name).toBe("Badegewässer Austria");
   });
 
   it("stays out of the edit dialog's preview, where a reload loses the edit", async () => {
-    const callWS = vi.fn().mockResolvedValue({ version: "9.9.9" });
     const card = document.createElement(CARD_TAG);
     card.preview = true;
     card.setConfig({ type: `custom:${CARD_TAG}`, device: DEVICE });
-    card.hass = withVersion(callWS);
+    card.hass = makeHass();
     document.body.append(card);
-    await vi.waitFor(() => expect(callWS).toHaveBeenCalled());
-    await new Promise((resolve) => setTimeout(resolve, 0));
     await card.updateComplete;
-    expect(banner(card)).toBeNull();
+    expect(card.shadowRoot?.innerHTML).not.toContain("rz-version-banner");
   });
 
-  it("stays quiet when the versions match", async () => {
-    const { CARD_VERSION } = await import("./const");
-    const callWS = vi.fn().mockResolvedValue({ version: CARD_VERSION });
-    const card = await mount({ device: DEVICE }, withVersion(callWS));
-    await vi.waitFor(() => expect(callWS).toHaveBeenCalled());
-    await card.updateComplete;
-    expect(banner(card)).toBeNull();
-  });
+  // Banners on one connection share one answer, so this test needs its own.
+  const withOwnConnection = (callWS: NonNullable<HomeAssistant["callWS"]>): HomeAssistant =>
+    Object.assign(makeHass({ callWS }), { connection: {} });
 
-  it("stays quiet when the integration has no such command", async () => {
-    // An older integration rejects the unknown command.
+  it("leaves the card alone when the integration has no such command", async () => {
     const callWS = vi.fn().mockRejectedValue(new Error("unknown_command"));
-    const card = await mount({ device: DEVICE }, withVersion(callWS));
+    const card = await mount({ device: DEVICE }, withOwnConnection(callWS));
     await vi.waitFor(() => expect(callWS).toHaveBeenCalled());
     await card.updateComplete;
-    expect(banner(card)).toBeNull();
-  });
-
-  it("asks once, not on every hass update", async () => {
-    const callWS = vi.fn().mockResolvedValue({ version: "9.9.9" });
-    const card = await mount({ device: DEVICE }, withVersion(callWS));
-    card.hass = withVersion(callWS);
-    await card.updateComplete;
-    card.hass = withVersion(callWS);
-    await card.updateComplete;
-    expect(callWS).toHaveBeenCalledTimes(1);
-  });
-
-  it("clears the caches before reloading", async () => {
-    const order: string[] = [];
-    const keys = vi.fn().mockResolvedValue(["a", "b"]);
-    const remove = vi.fn(async (key: string) => {
-      order.push(`delete ${key}`);
-      return true;
-    });
-    vi.stubGlobal("caches", { keys, delete: remove });
-    const reload = vi.fn(() => order.push("reload"));
-    vi.spyOn(window, "location", "get").mockReturnValue(
-      Object.create(window.location, { reload: { value: reload } }),
-    );
-    try {
-      const callWS = vi.fn().mockResolvedValue({ version: "9.9.9" });
-      const card = await mount({ device: DEVICE }, withVersion(callWS));
-      await vi.waitFor(() => expect(banner(card)).not.toBeNull());
-      banner(card)?.querySelector("button")?.click();
-      await vi.waitFor(() => expect(reload).toHaveBeenCalled());
-      expect(order).toEqual(["delete a", "delete b", "reload"]);
-    } finally {
-      vi.unstubAllGlobals();
-      vi.restoreAllMocks();
-    }
+    expect(banner(card)?.hidden).toBe(true);
+    expect(text(card)).toContain("26,2");
   });
 });

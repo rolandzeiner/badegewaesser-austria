@@ -39,6 +39,7 @@ import {
   languageOf,
   numericState,
 } from "./utils";
+import { versionBanner } from "./version-banner";
 
 /** Entity translation keys, which are stable where entity_ids are not. */
 const KEY = {
@@ -274,7 +275,6 @@ export class BadegewaesserAustriaCard extends LitElement {
   @property({ type: Boolean }) public preview = false;
 
   @state() private _config?: NormalisedConfig;
-  @state() private _staleVersion?: string;
   @state() private _hoveredPoint: number | null = null;
   // Which reading the season track shows: the hovered tile's, else the one
   // a tap pinned (touch has no hover), else the temperature.
@@ -290,7 +290,6 @@ export class BadegewaesserAustriaCard extends LitElement {
   private _photoTipHovered = false;
   private _photoTipPinned = false;
 
-  private _versionChecked = false;
   // The photo URL in use, and the photo state it belongs to. See _photoUrl.
   private _photo: { state: string; url: string } | undefined;
 
@@ -353,9 +352,9 @@ export class BadegewaesserAustriaCard extends LitElement {
   }
 
   public getGridOptions(): Record<string, unknown> {
-    // The season track needs horizontal room to be worth drawing; below about
-    // six columns the container query collapses the readings to one per line
-    // and the card is still usable, so that is the honest minimum.
+    // The season track needs horizontal room to be worth drawing. Six columns
+    // are half a section: about 240px on a desktop, and about 165px on a phone,
+    // where a container query stacks the readings.
     // Measured at 12 and at 6 columns, the smallest height at which the
     // header (name, water temperature, sample date) still fits and the rest
     // scrolls: two rows, or four with the photo, which the header sits on.
@@ -396,45 +395,6 @@ export class BadegewaesserAustriaCard extends LitElement {
       }
     }
   }
-
-  protected override updated(): void {
-    void this._checkVersion();
-  }
-
-  /**
-   * Compare the bundle's version against the integration's.
-   *
-   * The `?v=` query on the resource URL is not enough on its own — a browser
-   * or a service worker can serve a cached bundle anyway. This asks the
-   * integration directly, which is the only answer that cannot be stale.
-   */
-  private async _checkVersion(): Promise<void> {
-    if (this._versionChecked || !this.hass?.callWS) return;
-    this._versionChecked = true;
-    try {
-      const result = await this.hass.callWS<{ version: string }>({
-        type: `${PLATFORM}/card_version`,
-      });
-      if (result?.version && result.version !== CARD_VERSION) {
-        this._staleVersion = result.version;
-      }
-    } catch {
-      // An older integration has no such command. Not knowing the version is
-      // not a reason to bother the user, so this stays silent by design.
-    }
-  }
-
-  private _reload = async (): Promise<void> => {
-    try {
-      if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((key) => caches.delete(key)));
-      }
-    } catch {
-      // Clearing the cache is best-effort; reload regardless.
-    }
-    location.reload();
-  };
 
   /**
    * Find every entity belonging to the configured bathing water.
@@ -512,6 +472,7 @@ export class BadegewaesserAustriaCard extends LitElement {
 
     return html`
       <ha-card>
+        ${this._renderVersionBanner()}
         ${
           hero
             ? this._renderHero(
@@ -526,7 +487,6 @@ export class BadegewaesserAustriaCard extends LitElement {
               )
             : nothing
         }
-        ${this._renderVersionBanner(language)}
         ${isClosed ? this._renderClosure(closed, language) : nothing}
         <div class="body">
           ${hero ? nothing : this._renderHeader(title, mapLink, temperature, samples, language)}
@@ -563,13 +523,14 @@ export class BadegewaesserAustriaCard extends LitElement {
     if (!notice) {
       return html`
         <ha-card>
+          ${this._renderVersionBanner()}
           <div class="body"><ha-alert alert-type="error">${message}</ha-alert></div>
         </ha-card>
       `;
     }
     return html`
       <ha-card>
-        ${this._renderVersionBanner(languageOf(this.hass))}
+        ${this._renderVersionBanner()}
         <div class="body">
           ${
             notice.title
@@ -584,22 +545,14 @@ export class BadegewaesserAustriaCard extends LitElement {
     `;
   }
 
-  private _renderVersionBanner(language: string | undefined): TemplateResult | typeof nothing {
-    if (!this._staleVersion || this.preview) return nothing;
-    return html`
-      <div class="version-banner">
-        <ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon>
-        <span
-          >${localize("version.mismatch", language, {
-            card: CARD_VERSION,
-            integration: this._staleVersion,
-          })}</span
-        >
-        <button type="button" @click=${this._reload}>
-          ${localize("version.reload", language)}
-        </button>
-      </div>
-    `;
+  /** Behind the version the integration reports, this offers a reload. */
+  private _renderVersionBanner(): TemplateResult | typeof nothing {
+    return versionBanner(this.hass, {
+      domain: PLATFORM,
+      version: CARD_VERSION,
+      name: "Badegewässer Austria",
+      preview: this.preview,
+    });
   }
 
   private _renderClosure(

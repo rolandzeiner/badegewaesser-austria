@@ -25,13 +25,13 @@ function oe(e,t){if(!tt(e)||!e.hasOwnProperty(`raw`))throw Error(`invalid templa
 * Copyright 2017 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-ae(),ae(),ln(),ln(),un=globalThis,L=class extends S{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=cn(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return N}},L._$litElement$=!0,L.finalized=!0,un.litElementHydrateSupport?.({LitElement:L}),(0,un.litElementPolyfillSupport)?.({LitElement:L}),(un.litElementVersions??=[]).push(`4.2.2`)})),er=t((()=>{})),tr=t((()=>{
+ae(),ae(),ln(),ln(),un=globalThis,L=class extends S{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=cn(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return N}},L._$litElement$=!0,L.finalized=!0,un.litElementHydrateSupport?.({LitElement:L}),(0,un.litElementPolyfillSupport)?.({LitElement:L}),(un.litElementVersions??=[]).push(`4.2.2`)})),er=t((()=>{})),R=t((()=>{
 /**
 * @license
 * Copyright 2022 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-ae(),ln(),dn(),er()})),nr,rr=t((()=>{nr=e=>(t,n)=>{
+ae(),ln(),dn(),er()})),tr,nr=t((()=>{tr=e=>(t,n)=>{
 /**
 * @license
 * Copyright 2017 Google LLC
@@ -43,12 +43,18 @@ n===void 0?customElements.define(e,t):n.addInitializer(()=>{customElements.defin
 * Copyright 2017 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-function R(e){return(t,n)=>typeof n==`object`?ar(e,t,n):((e,t,n)=>{let r=t.hasOwnProperty(n);return t.constructor.createProperty(n,e),r?Object.getOwnPropertyDescriptor(t,n):void 0})(e,t,n)}var ir,ar,or=t((()=>{ae(),ir={attribute:!0,type:String,converter:x,reflect:!1,hasChanged:re},ar=(e=ir,t,n)=>{let{kind:r,metadata:i}=n,a=globalThis.litPropertyMetadata.get(i);if(a===void 0&&globalThis.litPropertyMetadata.set(i,a=/* @__PURE__ */ new Map),r===`setter`&&((e=Object.create(e)).wrapped=!0),a.set(n.name,e),r===`accessor`){let{name:r}=n;return{set(n){let i=t.get.call(this);t.set.call(this,n),this.requestUpdate(r,i,e,!0,n)},init(t){return t!==void 0&&this.C(r,void 0,e,t),t}}}if(r===`setter`){let{name:r}=n;return function(n){let i=this[r];t.call(this,n),this.requestUpdate(r,i,e,!0,n)}}throw Error(`Unsupported decorator location: `+r)}}));
+function z(e){return(t,n)=>typeof n==`object`?ir(e,t,n):((e,t,n)=>{let r=t.hasOwnProperty(n);return t.constructor.createProperty(n,e),r?Object.getOwnPropertyDescriptor(t,n):void 0})(e,t,n)}var rr,ir,ar=t((()=>{ae(),rr={attribute:!0,type:String,converter:x,reflect:!1,hasChanged:re},ir=(e=rr,t,n)=>{let{kind:r,metadata:i}=n,a=globalThis.litPropertyMetadata.get(i);if(a===void 0&&globalThis.litPropertyMetadata.set(i,a=/* @__PURE__ */ new Map),r===`setter`&&((e=Object.create(e)).wrapped=!0),a.set(n.name,e),r===`accessor`){let{name:r}=n;return{set(n){let i=t.get.call(this);t.set.call(this,n),this.requestUpdate(r,i,e,!0,n)},init(t){return t!==void 0&&this.C(r,void 0,e,t),t}}}if(r===`setter`){let{name:r}=n;return function(n){let i=this[r];t.call(this,n),this.requestUpdate(r,i,e,!0,n)}}throw Error(`Unsupported decorator location: `+r)}}));
 /**
 * @license
 * Copyright 2017 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
-*/function z(e){return R({...e,state:!0,attribute:!1})}var sr=t((()=>{or()})),cr=t((()=>{
+*/function B(e){return z({...e,state:!0,attribute:!1})}var or=t((()=>{ar()})),sr=t((()=>{
+/**
+* @license
+* Copyright 2017 Google LLC
+* SPDX-License-Identifier: BSD-3-Clause
+*/
+})),cr=t((()=>{
 /**
 * @license
 * Copyright 2017 Google LLC
@@ -69,22 +75,16 @@ function R(e){return(t,n)=>typeof n==`object`?ar(e,t,n):((e,t,n)=>{let r=t.hasOw
 })),dr=t((()=>{
 /**
 * @license
-* Copyright 2017 Google LLC
+* Copyright 2021 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
 })),ei=t((()=>{
 /**
 * @license
-* Copyright 2021 Google LLC
-* SPDX-License-Identifier: BSD-3-Clause
-*/
-})),ti=t((()=>{
-/**
-* @license
 * Copyright 2017 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-rr(),or(),sr(),cr(),lr(),ur(),dr(),ei()}));ti(),tr();var ni=l`:host {
+nr(),ar(),or(),sr(),cr(),lr(),ur(),dr()}));ei(),R();var ti=l`:host {
 --bade-accent: #0a7ea4;
 --bade-ok: var(--success-color, #2e7d32);
 --bade-warn: var(--warning-color, #f57c00);
@@ -575,26 +575,6 @@ font-size: var(--ha-font-size-xs, 0.786rem);
 line-height: var(--ha-line-height-condensed, 1.2);
 color: var(--secondary-text-color);
 }
-.version-banner {
-display: flex;
-align-items: center;
-gap: var(--bade-gap);
-padding: var(--ha-space-2, 8px) var(--bade-pad-x);
-background: color-mix(in srgb, var(--bade-warn) 16%, transparent);
-color: var(--primary-text-color);
-font-size: var(--ha-font-size-s, 0.857rem);
-}
-.version-banner button {
-margin-left: auto;
-font: inherit;
-color: var(--primary-text-color);
-background: transparent;
-border: 1px solid currentColor;
-border-radius: var(--bade-radius-sm);
-padding: 4px 10px;
-cursor: pointer;
-min-height: 24px;
-}
 .visually-hidden {
 position: absolute;
 width: 1px;
@@ -646,7 +626,7 @@ animation: none !important;
 .closure {
 border: 1px solid CanvasText;
 }
-}`;function ri(e){let t={type:e.type??``};for(let[n,r]of Object.entries(e))oi(r)||(t[n]=r);for(let[e,n]of Object.entries(ai))e in t||(t[e]=n);return t}function ii(e){let t=ai,n={};for(let[r,i]of Object.entries(e))oi(i)||r in t&&t[r]===i||(n[r]=i);let{type:r,...i}=n;return{type:r,...i}}function B(e,t){if(t){if(t.device)return t.device;if(t.entity)return e?.entities?.[t.entity]?.device_id}}var ai,oi,si=t((()=>{ai={show_photo:!0,show_map:!0,show_season_track:!0,show_readings:!0,show_attribution:!0},oi=e=>e==null||e===``}));si();var ci=`0.3.1`,li=`badegewaesser-austria-card`,ui,di,ea,ta,na,ra,ia=t((()=>{ui={no_samples:`Noch keine Proben in dieser Saison`,unreachable:`Keine aktuellen Daten von der AGES`,unreachable_detail:`Verschwindet das nicht von selbst, findest du den Grund unter Einstellungen → Reparaturen.`,closed:`Baden verboten`,sampled_on:`Probe vom {date}`,not_measured:`nicht gemessen`,season_axis_label:`Proben der Saison {year}`,water_quality:`Wasserqualität`,e_coli:`E. coli`,enterococci:`Enterokokken`,secchi_depth:`Sichttiefe`,water_temperature:`Wassertemperatur`,rating_year:`Bewertung {year}`,no_rating:`noch nicht bewertet`,below_limit:`unter der Nachweisgrenze`,attribution:`Datenquelle: AGES · CC BY 3.0 AT`,tile_trend_up:`Gestiegen seit der Probe davor`,tile_trend_down:`Gesunken seit der Probe davor`,tile_trend_steady:`Etwa gleich wie bei der Probe davor`,photo_alt:`Badestelle {name}`,photo_credit:`Fotonachweis`,photo_source:`Quelle: AGES Badegewässer-Monitoring`,map_link:`{name} auf der Karte zeigen`,show_map:`Karte zeigen`,show_photo:`Foto zeigen`},di={excellent:`Ausgezeichnet`,good:`Gut`,sufficient:`Ausreichend`,poor:`Mangelhaft`},ea={entity_missing:`Die Entität {entity} gibt es nicht mehr. Wähle im Karteneditor eine andere aus.`,not_this_integration:`{entity} gehört nicht zu Badegewässer Austria. Wähle eine Entität dieser Integration.`,no_device:`Wähle im Karteneditor ein Badegewässer aus.`,device_missing:`Dieses Badegewässer gibt es nicht mehr. Wähle im Karteneditor ein anderes aus.`},ta={mismatch:`Diese Karte ist veraltet ({card} statt {integration}).`,reload:`Neu laden`},na={device:`Badegewässer`,device_helper:`Welchen See oder Fluss die Karte zeigen soll.`,name:`Titel`,name_helper:`Leer lassen, um den Namen des Badegewässers zu verwenden.`,show_photo:`Foto zeigen`,show_photo_helper:`Ein Bild der Badestelle, sofern es eines gibt.`,show_map:`Karte anbieten`,show_map_helper:`Eine Schaltfläche auf dem Foto wechselt zur Karte der Badestelle und zurück. Ab Home Assistant 2026.9.`,show_season_track:`Saisonverlauf zeigen`,show_season_track_helper:`Die Proben der Saison als Zeitachse.`,show_readings:`Messwerte zeigen`,show_readings_helper:`Wasserqualität, E. coli, Enterokokken und Sichttiefe.`,show_attribution:`Datenquelle zeigen`,show_attribution_helper:`Die Quellenangabe der AGES unter den Messwerten. Die Entitäten tragen sie so oder so.`},ra={card:ui,quality:di,error:ea,version:ta,editor:na}})),aa,oa,sa,ca,la,ua,da=t((()=>{aa={no_samples:`No samples yet this season`,unreachable:`No current data from AGES`,unreachable_detail:`If this doesn't clear on its own, Settings → Repairs explains why.`,closed:`Swimming prohibited`,sampled_on:`Sampled {date}`,not_measured:`not measured`,season_axis_label:`Samples from the {year} season`,water_quality:`Water quality`,e_coli:`E. coli`,enterococci:`Enterococci`,secchi_depth:`Secchi depth`,water_temperature:`Water temperature`,rating_year:`{year} rating`,no_rating:`not yet rated`,below_limit:`below the detection limit`,attribution:`Data source: AGES · CC BY 3.0 AT`,tile_trend_up:`Up since the sample before`,tile_trend_down:`Down since the sample before`,tile_trend_steady:`About the same as the sample before`,photo_alt:`Bathing spot at {name}`,photo_credit:`Photo credit`,photo_source:`Source: AGES bathing-water monitoring`,map_link:`Show {name} on the map`,show_map:`Show map`,show_photo:`Show photo`},oa={excellent:`Excellent`,good:`Good`,sufficient:`Sufficient`,poor:`Poor`},sa={entity_missing:`The entity {entity} no longer exists. Pick another one in the card editor.`,not_this_integration:`{entity} isn't part of Badegewässer Austria. Pick an entity from this integration.`,no_device:`Pick a bathing water in the card editor.`,device_missing:`That bathing water no longer exists. Pick another one in the card editor.`},ca={mismatch:`This card is out of date ({card} instead of {integration}).`,reload:`Reload`},la={device:`Bathing water`,device_helper:`Which lake or river the card should show.`,name:`Title`,name_helper:`Leave empty to use the bathing water's own name.`,show_photo:`Show the photo`,show_photo_helper:`A picture of the bathing spot, where there is one.`,show_map:`Offer the map`,show_map_helper:`A button on the photo switches to a map of the bathing spot and back. Needs Home Assistant 2026.9 or newer.`,show_season_track:`Show the season track`,show_season_track_helper:`This season's samples on a time axis.`,show_readings:`Show the readings`,show_readings_helper:`Water quality, E. coli, enterococci and Secchi depth.`,show_attribution:`Show the data source`,show_attribution_helper:`The AGES credit under the readings. The entities carry it either way.`},ua={card:aa,quality:oa,error:sa,version:ca,editor:la}}));function V(e,t,n={}){let r=(t??H).toLowerCase().split(`-`)[0]??H,[i,a]=e.split(`.`),o=eo[r]??eo[H],s=eo[H],c=e=>i&&a?e?.[i]?.[a]:void 0,l=c(o)??c(s)??e;return Object.entries(n).reduce((e,[t,n])=>e.replaceAll(`{${t}}`,String(n)),l)}var eo,H,to=t((()=>{ia(),da(),eo={de:ra,en:ua},H=`en`}));tr(),to();var no={month:5,day:15},ro={month:8,day:31},io=10,ao=24,oo=44,so=36,co=240,lo=14,uo=3,es=48,ts=4,ns=6,rs=12,is=[5,6,7,8],as=e=>{let t=Date.UTC(e.getUTCFullYear(),0,1),n=Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate());return Math.round((n-t)/864e5)};function os(e){let t=e.getUTCFullYear(),n=as(new Date(Date.UTC(t,no.month-1,no.day))),r=as(new Date(Date.UTC(t,ro.month-1,ro.day)))-n;return r<=0?0:Math.min(1,Math.max(0,(as(e)-n)/r))}var ss=e=>{let t=/* @__PURE__ */ new Date(`${e}T00:00:00Z`);return Number.isNaN(t.getTime())?null:t};function cs(e,t){let n=Array.from({length:uo},()=>-1/0);return e.map(e=>{if(e.value===null)return null;let r=n.findIndex(n=>e.fraction-n>=t);return r<0?null:(n[r]=e.fraction,r)})}var U=e=>`${(e*100).toFixed(3)}%`;function ls(e){let{samples:t,formatDate:n,formatTemperature:r,language:i}=e,a=us(e);return t.length===0?V(`card.no_samples`,i):t.map(e=>{let t=ss(e.date);return`${t?n(t):e.date}: ${r(a(e),e)}`}).join(`, `)}function us(e){let t=e.read??(e=>e.water_temperature);return e=>t(e)??null}function ds(e){let{samples:t,now:n,language:r,formatDate:i,formatTemperature:a,formatLabel:o,hovered:s,onHover:c,axisWidth:l}=e,u=us(e),d=os(n),f=t.map(e=>({sample:e,date:ss(e.date)})).filter(e=>e.date!==null).map(e=>{let t=os(e.date);return{...e,fraction:t,cx:U(t)}}),p=cs(f.map(e=>({fraction:e.fraction,value:u(e.sample)})),so/(l&&l>0?l:co)),m=Math.max(0,...p.map(e=>e??0))*lo,h=ao+m,g=f.length-1,_=s==null?void 0:f[s],v=f.at(-1)?.date.getUTCFullYear()??n.getUTCFullYear(),y=e=>new Intl.DateTimeFormat(r??`en`,{month:`short`,timeZone:`UTC`}).format(new Date(Date.UTC(v,e-1,15)));return j`
+}`;function ni(e){let t={type:e.type??``};for(let[n,r]of Object.entries(e))ai(r)||(t[n]=r);for(let[e,n]of Object.entries(ii))e in t||(t[e]=n);return t}function ri(e){let t=ii,n={};for(let[r,i]of Object.entries(e))ai(i)||r in t&&t[r]===i||(n[r]=i);let{type:r,...i}=n;return{type:r,...i}}function V(e,t){if(t){if(t.device)return t.device;if(t.entity)return e?.entities?.[t.entity]?.device_id}}var ii,ai,oi=t((()=>{ii={show_photo:!0,show_map:!0,show_season_track:!0,show_readings:!0,show_attribution:!0},ai=e=>e==null||e===``}));oi();var si=`0.3.1`,ci=`badegewaesser-austria-card`,li,ui,di,ea,ta,na=t((()=>{li={no_samples:`Noch keine Proben in dieser Saison`,unreachable:`Keine aktuellen Daten von der AGES`,unreachable_detail:`Verschwindet das nicht von selbst, findest du den Grund unter Einstellungen → Reparaturen.`,closed:`Baden verboten`,sampled_on:`Probe vom {date}`,not_measured:`nicht gemessen`,season_axis_label:`Proben der Saison {year}`,water_quality:`Wasserqualität`,e_coli:`E. coli`,enterococci:`Enterokokken`,secchi_depth:`Sichttiefe`,water_temperature:`Wassertemperatur`,rating_year:`Bewertung {year}`,no_rating:`noch nicht bewertet`,below_limit:`unter der Nachweisgrenze`,attribution:`Datenquelle: AGES · CC BY 3.0 AT`,tile_trend_up:`Gestiegen seit der Probe davor`,tile_trend_down:`Gesunken seit der Probe davor`,tile_trend_steady:`Etwa gleich wie bei der Probe davor`,photo_alt:`Badestelle {name}`,photo_credit:`Fotonachweis`,photo_source:`Quelle: AGES Badegewässer-Monitoring`,map_link:`{name} auf der Karte zeigen`,show_map:`Karte zeigen`,show_photo:`Foto zeigen`},ui={excellent:`Ausgezeichnet`,good:`Gut`,sufficient:`Ausreichend`,poor:`Mangelhaft`},di={entity_missing:`Die Entität {entity} gibt es nicht mehr. Wähle im Karteneditor eine andere aus.`,not_this_integration:`{entity} gehört nicht zu Badegewässer Austria. Wähle eine Entität dieser Integration.`,no_device:`Wähle im Karteneditor ein Badegewässer aus.`,device_missing:`Dieses Badegewässer gibt es nicht mehr. Wähle im Karteneditor ein anderes aus.`},ea={device:`Badegewässer`,device_helper:`Welchen See oder Fluss die Karte zeigen soll.`,name:`Titel`,name_helper:`Leer lassen, um den Namen des Badegewässers zu verwenden.`,show_photo:`Foto zeigen`,show_photo_helper:`Ein Bild der Badestelle, sofern es eines gibt.`,show_map:`Karte anbieten`,show_map_helper:`Eine Schaltfläche auf dem Foto wechselt zur Karte der Badestelle und zurück. Ab Home Assistant 2026.9.`,show_season_track:`Saisonverlauf zeigen`,show_season_track_helper:`Die Proben der Saison als Zeitachse.`,show_readings:`Messwerte zeigen`,show_readings_helper:`Wasserqualität, E. coli, Enterokokken und Sichttiefe.`,show_attribution:`Datenquelle zeigen`,show_attribution_helper:`Die Quellenangabe der AGES unter den Messwerten. Die Entitäten tragen sie so oder so.`},ta={card:li,quality:ui,error:di,editor:ea}})),ra,ia,aa,oa,sa,ca=t((()=>{ra={no_samples:`No samples yet this season`,unreachable:`No current data from AGES`,unreachable_detail:`If this doesn't clear on its own, Settings → Repairs explains why.`,closed:`Swimming prohibited`,sampled_on:`Sampled {date}`,not_measured:`not measured`,season_axis_label:`Samples from the {year} season`,water_quality:`Water quality`,e_coli:`E. coli`,enterococci:`Enterococci`,secchi_depth:`Secchi depth`,water_temperature:`Water temperature`,rating_year:`{year} rating`,no_rating:`not yet rated`,below_limit:`below the detection limit`,attribution:`Data source: AGES · CC BY 3.0 AT`,tile_trend_up:`Up since the sample before`,tile_trend_down:`Down since the sample before`,tile_trend_steady:`About the same as the sample before`,photo_alt:`Bathing spot at {name}`,photo_credit:`Photo credit`,photo_source:`Source: AGES bathing-water monitoring`,map_link:`Show {name} on the map`,show_map:`Show map`,show_photo:`Show photo`},ia={excellent:`Excellent`,good:`Good`,sufficient:`Sufficient`,poor:`Poor`},aa={entity_missing:`The entity {entity} no longer exists. Pick another one in the card editor.`,not_this_integration:`{entity} isn't part of Badegewässer Austria. Pick an entity from this integration.`,no_device:`Pick a bathing water in the card editor.`,device_missing:`That bathing water no longer exists. Pick another one in the card editor.`},oa={device:`Bathing water`,device_helper:`Which lake or river the card should show.`,name:`Title`,name_helper:`Leave empty to use the bathing water's own name.`,show_photo:`Show the photo`,show_photo_helper:`A picture of the bathing spot, where there is one.`,show_map:`Offer the map`,show_map_helper:`A button on the photo switches to a map of the bathing spot and back. Needs Home Assistant 2026.9 or newer.`,show_season_track:`Show the season track`,show_season_track_helper:`This season's samples on a time axis.`,show_readings:`Show the readings`,show_readings_helper:`Water quality, E. coli, enterococci and Secchi depth.`,show_attribution:`Show the data source`,show_attribution_helper:`The AGES credit under the readings. The entities carry it either way.`},sa={card:ra,quality:ia,error:aa,editor:oa}}));function H(e,t,n={}){let r=(t??U).toLowerCase().split(`-`)[0]??U,[i,a]=e.split(`.`),o=la[r]??la[U],s=la[U],c=e=>i&&a?e?.[i]?.[a]:void 0,l=c(o)??c(s)??e;return Object.entries(n).reduce((e,[t,n])=>e.replaceAll(`{${t}}`,String(n)),l)}var la,U,ua=t((()=>{na(),ca(),la={de:ta,en:sa},U=`en`}));R(),ua();var da={month:5,day:15},eo={month:8,day:31},to=10,no=24,ro=44,io=36,ao=240,oo=14,so=3,co=48,lo=4,uo=6,es=12,ts=[5,6,7,8],ns=e=>{let t=Date.UTC(e.getUTCFullYear(),0,1),n=Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate());return Math.round((n-t)/864e5)};function rs(e){let t=e.getUTCFullYear(),n=ns(new Date(Date.UTC(t,da.month-1,da.day))),r=ns(new Date(Date.UTC(t,eo.month-1,eo.day)))-n;return r<=0?0:Math.min(1,Math.max(0,(ns(e)-n)/r))}var is=e=>{let t=/* @__PURE__ */ new Date(`${e}T00:00:00Z`);return Number.isNaN(t.getTime())?null:t};function as(e,t){let n=Array.from({length:so},()=>-1/0);return e.map(e=>{if(e.value===null)return null;let r=n.findIndex(n=>e.fraction-n>=t);return r<0?null:(n[r]=e.fraction,r)})}var W=e=>`${(e*100).toFixed(3)}%`;function os(e){let{samples:t,formatDate:n,formatTemperature:r,language:i}=e,a=ss(e);return t.length===0?H(`card.no_samples`,i):t.map(e=>{let t=is(e.date);return`${t?n(t):e.date}: ${r(a(e),e)}`}).join(`, `)}function ss(e){let t=e.read??(e=>e.water_temperature);return e=>t(e)??null}function cs(e){let{samples:t,now:n,language:r,formatDate:i,formatTemperature:a,formatLabel:o,hovered:s,onHover:c,axisWidth:l}=e,u=ss(e),d=rs(n),f=t.map(e=>({sample:e,date:is(e.date)})).filter(e=>e.date!==null).map(e=>{let t=rs(e.date);return{...e,fraction:t,cx:W(t)}}),p=as(f.map(e=>({fraction:e.fraction,value:u(e.sample)})),io/(l&&l>0?l:ao)),m=Math.max(0,...p.map(e=>e??0))*oo,h=no+m,g=f.length-1,_=s==null?void 0:f[s],v=f.at(-1)?.date.getUTCFullYear()??n.getUTCFullYear(),y=e=>new Intl.DateTimeFormat(r??`en`,{month:`short`,timeZone:`UTC`}).format(new Date(Date.UTC(v,e-1,15)));return j`
     <div class="track-wrap">
       <!-- role="group", not "img". ARIA makes every descendant of an img
            presentational, so the focusable, labelled points below would take
@@ -654,30 +634,30 @@ border: 1px solid CanvasText;
            WCAG 4.1.2). A group keeps the axis label AND exposes the points. -->
       <svg
         class="track"
-        style=${m?`height:${es+m}px`:P}
+        style=${m?`height:${co+m}px`:P}
         role="group"
-        aria-label=${V(`card.season_axis_label`,r,{year:v})}
+        aria-label=${H(`card.season_axis_label`,r,{year:v})}
       >
         <!-- Solid hairlines only. A dashed rule reads as a threshold or a
              projection when it is just an axis. -->
         ${M`<line
           class="track-ground"
-          x1=${U(0)} y1=${h} x2=${U(1)} y2=${h}
+          x1=${W(0)} y1=${h} x2=${W(1)} y2=${h}
         />`}
         ${M`<line
           class="track-filled"
-          x1=${U(0)} y1=${h} x2=${U(d)} y2=${h}
+          x1=${W(0)} y1=${h} x2=${W(d)} y2=${h}
         />`}
-        ${is.map((e,t)=>{let n=os(new Date(Date.UTC(v,e-1,t===0?no.day:1)));return M`<text
+        ${ts.map((e,t)=>{let n=rs(new Date(Date.UTC(v,e-1,t===0?da.day:1)));return M`<text
             class="month"
-            x=${U(n)}
-            y=${oo+m}
+            x=${W(n)}
+            y=${ro+m}
             text-anchor=${t===0?`start`:`middle`}
           >${y(e)}</text>`})}
         ${f.map((e,t)=>{let n=u(e.sample),r=p[t];return r!=null&&n!==null?M`<text
                 class=${t===g?`value-label is-latest`:`value-label`}
                 x=${e.cx}
-                y=${io+m-r*lo}
+                y=${to+m-r*oo}
                 text-anchor="middle"
                 aria-hidden="true"
               >${o(n,e.sample)}</text>`:P})}
@@ -696,9 +676,9 @@ border: 1px solid CanvasText;
                 class="dot"
                 cx=${e.cx}
                 cy=${h}
-                r=${t===g?ns:ts}
+                r=${t===g?uo:lo}
               />
-              <circle class="hit" cx=${e.cx} cy=${h} r=${rs} />
+              <circle class="hit" cx=${e.cx} cy=${h} r=${es} />
             </g>
           `)}
       </svg>
@@ -713,7 +693,7 @@ border: 1px solid CanvasText;
             >
           </div>`:P}
     </div>
-  `}var ec=l`.track-wrap {
+  `}var ls=l`.track-wrap {
 position: relative;
 padding-inline: 8px;
 margin-top: var(--ha-space-1, 4px);
@@ -795,30 +775,156 @@ font-weight: var(--ha-font-weight-medium, 500);
 .dot {
 forced-color-adjust: none;
 }
-}`,tc,nc,rc,W,G,K,q,J,ic,ac=t((()=>{tc=`badegewaesser_austria`,nc=`photo`,rc=/* @__PURE__ */ new Set([`unknown`,`unavailable`,``,`none`]),W=e=>e!==void 0&&!rc.has(e.state.toLowerCase()),G=e=>{if(!W(e))return null;let t=Number(e?.state);return Number.isFinite(t)?t:null},K=e=>e?.locale?.language??e?.language,q=(e,t,n=1)=>e===null?null:new Intl.NumberFormat(t??`en`,{minimumFractionDigits:n,maximumFractionDigits:n}).format(e),J=(e,t)=>new Intl.DateTimeFormat(t??`en`,{day:`numeric`,month:`long`,timeZone:`UTC`}).format(e),ic=(e,t,n)=>{let r=q(e,n,0);return r===null?null:t?`<${r}`:r}}));function Y(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var oc,sc=t((()=>{oc=(e,t,n)=>{e.dispatchEvent(new CustomEvent(t,{detail:n,bubbles:!0,composed:!0}))}})),cc=/* @__PURE__ */ n({BadegewaesserAustriaCardEditor:()=>X}),lc,uc,dc,X,el=t((()=>{tr(),to(),sc(),ac(),lc=[{name:`device`,required:!0,selector:{device:{filter:{integration:tc}}}},{name:`name`,selector:{text:{}}},{name:`show_photo`,selector:{boolean:{}}},{name:`show_map`,selector:{boolean:{}}},{name:`show_season_track`,selector:{boolean:{}}},{name:`show_readings`,selector:{boolean:{}}},{name:`show_attribution`,selector:{boolean:{}}}],uc=/* @__PURE__ */ new Set([`show_photo`,`show_map`]),dc=lc.filter(e=>!uc.has(e.name)),X=class extends L{constructor(...e){super(...e),this._computeLabel=e=>V(`editor.${e.name}`,K(this.hass)),this._computeHelper=e=>{let t=`editor.${e.name}_helper`,n=V(t,K(this.hass));return n===t?void 0:n},this._valueChanged=e=>{let t=ii(e.detail.value);this._config=t,oc(this,`config-changed`,{config:t})}}setConfig(e){this._config=e}render(){return!this.hass||!this._config?P:j`
+}`,us,ds,ec,G,K,tc,q,J,nc,rc=t((()=>{us=`badegewaesser_austria`,ds=`photo`,ec=/* @__PURE__ */ new Set([`unknown`,`unavailable`,``,`none`]),G=e=>e!==void 0&&!ec.has(e.state.toLowerCase()),K=e=>{if(!G(e))return null;let t=Number(e?.state);return Number.isFinite(t)?t:null},tc=e=>e?.locale?.language??e?.language,q=(e,t,n=1)=>e===null?null:new Intl.NumberFormat(t??`en`,{minimumFractionDigits:n,maximumFractionDigits:n}).format(e),J=(e,t)=>new Intl.DateTimeFormat(t??`en`,{day:`numeric`,month:`long`,timeZone:`UTC`}).format(e),nc=(e,t,n)=>{let r=q(e,n,0);return r===null?null:t?`<${r}`:r}}));rc(),R();var ic=`rz-version-banner-r3`,ac={en:{update:(e,t)=>`${e} ${t} is installed. Reload the page to finish the update.`,reload:`Reload`,reloading:`Reloading…`,stuck:`The old card is still in the cache. Clear the site data for Home Assistant in your browser, or reset the frontend cache in the app settings.`,hide:`Hide`},de:{update:(e,t)=>`${e} ${t} ist installiert. Lade die Seite neu, um das Update abzuschließen.`,reload:`Neu laden`,reloading:`Wird neu geladen…`,stuck:`Die alte Karte liegt noch im Cache. Lösche im Browser die Websitedaten für Home Assistant oder setze in den App-Einstellungen den Frontend-Cache zurück.`,hide:`Ausblenden`}},oc=`M21,10.12H14.22L16.96,7.3C14.23,4.6 9.81,4.5 7.08,7.2C4.35,9.91 4.35,14.28 7.08,17C9.81,19.7 14.23,19.7 16.96,17C18.32,15.65 19,14.08 19,12.1H21C21,14.08 20.12,16.65 18.36,18.39C14.85,21.87 9.15,21.87 5.64,18.39C2.14,14.92 2.11,9.28 5.62,5.81C9.13,2.34 14.76,2.34 18.27,5.81L21,3V10.12M12.5,8V12.25L16,14.33L15.28,15.54L11,13V8H12.5Z`,sc=`M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z`,cc=/* @__PURE__ */ new Set,Y=/* @__PURE__ */ new WeakMap,lc=/* @__PURE__ */ new WeakMap,uc=/* @__PURE__ */ new WeakMap,dc=/* @__PURE__ */ new WeakMap,el=/* @__PURE__ */ new WeakSet,tl=/* @__PURE__ */ new Set,nl=/* @__PURE__ */ new Set,rl=/* @__PURE__ */ new Set,il={},al=`rz-version-banner:`,ol=5e3,sl=6e4,cl=13;function ll(e){for(let t of cc)t(e)}function ul(e,t){let n=e.get(t);return n||(n=/* @__PURE__ */ new Map,e.set(t,n)),n}async function dl(e,t,n){let r=e.callWS;if(typeof r!=`function`)return null;let i=t=>r.call(e,{type:t});try{let r=(await i(t))?.version;if(typeof r!=`string`||r===``)return null;let a=(n?e.config:await i(`get_config`))?.state;return typeof a==`string`&&a!==`RUNNING`?void 0:r}catch{}}function eu(e,t,n){let r=ul(lc,t),i=dc.get(t)??0;if(r.get(n)===i||Y.get(t)?.has(n))return;r.set(n,i);let a=uc.get(t)?.get(n)??0;dl(e,n,i===0&&a===0).then(e=>{(dc.get(t)??0)===i&&(e===void 0?ul(uc,t).set(n,a+1):ul(Y,t).set(n,e),e===void 0&&a<cl?setTimeout(()=>{r.get(n)===i&&(r.delete(n),ll({kind:`retry`,key:t,type:n}))},Math.min(ol*2**a,sl)):r.delete(n),ll({kind:`answer`,key:t,type:n}))})}function tu(e){if(el.has(e))return;el.add(e);let t=e.addEventListener;typeof t==`function`&&t.call(e,`ready`,()=>{dc.set(e,(dc.get(e)??0)+1),Y.get(e)?.clear(),uc.get(e)?.clear(),ll({kind:`reconnect`,key:e})})}function nu(e,t){try{return window.sessionStorage.getItem(`${al}${e}:${t}`)===`1`}catch{return!1}}function ru(e,t){try{window.sessionStorage.setItem(`${al}${e}:${t}`,`1`)}catch{}}function iu(e){try{let t=window.sessionStorage;for(let n=t.length-1;n>=0;--n){let r=t.key(n);r?.startsWith(al)&&r.includes(`:${e}@`)&&t.removeItem(r)}}catch{}}async function au(){let e=(async()=>{let e=globalThis.caches;if(!e)return;let t=await e.keys();await Promise.all(t.map(t=>e.delete(t)))})().catch(()=>void 0);await Promise.race([e,new Promise(e=>setTimeout(e,2e3))]),window.location.reload()}function ou(e,t){return e.localeCompare(t,`en`,{numeric:!0})>0}function su(e){return(e?.locale?.language??e?.language??``).toLowerCase().startsWith(`de`)?`de`:`en`}var cu=class extends L{static{this.properties={domain:{attribute:!1},version:{attribute:!1},name:{attribute:!1},_answer:{state:!0},_busy:{state:!0},_lang:{state:!0}}}constructor(){super(),this._type=``,this._stage=null,this._id=``,this._speaks=``,this._onSignal=e=>{e.kind===`hide`?e.type===this._type&&this.requestUpdate():e.key===this._key&&(e.kind===`reconnect`?this._hass&&eu(this._hass,e.key,this._type):e.type===this._type&&(e.kind===`retry`?this._hass&&eu(this._hass,e.key,this._type):this._answer=Y.get(e.key)?.get(e.type)??null))},this._onReload=()=>{!this._busy&&this._id&&(this._busy=!0,nl.add(this._id),ru(`reload`,this._id),au())},this._onHide=()=>{this._id&&(rl.add(this._id),ru(`hide`,this._id),ll({kind:`hide`,type:this._type}))},this.domain=``,this.version=``,this.name=``,this._answer=null,this._busy=!1,this._lang=`en`}get hass(){return this._hass}set hass(e){this._hass=e;let t=su(e);t!==this._lang&&(this._lang=t),this._sync()}connectedCallback(){super.connectedCallback(),cc.add(this._onSignal),this._sync()}disconnectedCallback(){super.disconnectedCallback(),cc.delete(this._onSignal),this._key=void 0}_sync(){let e=this._hass;if(!e||!this.domain||!this.isConnected)return;let t=e.connection,n=typeof t==`object`&&t?t:il,r=`${this.domain}/card_version`;if(n===this._key&&r===this._type)return;this._key=n,this._type=r,tu(n);let i=Y.get(n)?.get(r);i===void 0?eu(e,n,r):this._answer=i}willUpdate(e){e.has(`domain`)&&this._sync();let t=this._answer;e.has(`_answer`)&&t===this.version&&iu(this._type),this._stage=this._computeStage(),this._id=this._stage&&t?`${this._type}@${t}`:``;let n=`${this._id}:${this._stage??``}`;this._id&&this._speaks!==n&&!tl.has(n)&&(tl.add(n),this._speaks=n),this.hidden=this._stage===null}_computeStage(){let e=this._answer;if(!e||!this._type||!ou(e,this.version))return null;let t=`${this._type}@${e}`;return rl.has(t)||nu(`hide`,t)?null:!nl.has(t)&&nu(`reload`,t)?`stuck`:`update`}render(){let e=this._answer;if(!this._stage||!e)return P;let t=ac[this._lang],n=this._stage===`stuck`,r=t.reload;n?r=t.hide:this._busy&&(r=t.reloading);let i=this._speaks===`${this._id}:${this._stage}`?`alert`:P;return j`<div class=${n?`banner stuck`:`banner`} lang=${this._lang}>
+      <div class="body">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d=${n?sc:oc}></path>
+        </svg>
+        <p class="message" role=${i}>${n?t.stuck:t.update(this.name,e)}</p>
+      </div>
+      <button
+        class="action"
+        type="button"
+        aria-disabled=${this._busy?`true`:P}
+        @click=${n?this._onHide:this._onReload}
+      >${r}</button>
+    </div>`}static{this.styles=l`:host {
+display: block;
+container: rz-version-banner / inline-size;
+}
+:host([hidden]) {
+display: none;
+}
+.banner {
+--rz-vb-tint: color-mix(in srgb, var(--warning-color, #ffa600) 14%, transparent);
+--rz-vb-mark: color-mix(
+in srgb,
+var(--warning-color, #ffa600) 50%,
+var(--primary-text-color, #212121)
+);
+display: grid;
+grid-template-columns: var(--rz-vb-columns, minmax(0, 1fr) auto);
+align-items: center;
+gap: var(--ha-space-2, 8px) var(--ha-space-3, 12px);
+margin: var(--rz-vb-margin, var(--ha-space-2, 8px));
+padding: var(--rz-vb-padding, var(--ha-space-2, 8px) var(--ha-space-2, 8px) var(--ha-space-2, 8px) var(--ha-space-3, 12px));
+border: 1px solid transparent;
+border-radius: max(4px, calc(var(--ha-card-border-radius, 12px) - var(--ha-space-2, 8px)));
+background-color: var(--card-background-color, #fff);
+background-image: linear-gradient(var(--rz-vb-tint), var(--rz-vb-tint));
+color: var(--primary-text-color, #212121);
+font-size: var(--ha-font-size-m, 14px);
+line-height: 1.43;
+}
+.body {
+display: flex;
+align-items: flex-start;
+gap: var(--ha-space-3, 12px);
+min-inline-size: 0;
+}
+.icon {
+flex: none;
+inline-size: 24px;
+block-size: 24px;
+margin-block: -2px;
+display: var(--rz-vb-icon, block);
+color: var(--rz-vb-mark);
+fill: currentColor;
+}
+.message {
+margin: 0;
+min-inline-size: 0;
+overflow-wrap: break-word;
+hyphens: var(--rz-vb-hyphens, manual);
+text-wrap: pretty;
+}
+.action {
+justify-self: var(--rz-vb-action-align, end);
+min-block-size: 40px;
+margin-inline-start: var(--rz-vb-action-indent, 0);
+padding: var(--rz-vb-action-padding, 0 var(--ha-space-4, 16px));
+border: 1px solid currentColor;
+border-radius: var(--ha-border-radius-pill, 9999px);
+background: transparent;
+color: inherit;
+font: inherit;
+font-weight: var(--ha-font-weight-medium, 500);
+white-space: var(--rz-vb-action-wrap, nowrap);
+cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+.action:hover {
+background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.action:active {
+background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.action[aria-disabled="true"] {
+cursor: progress;
+}
+.action:focus-visible {
+outline: 2px solid currentColor;
+outline-offset: 2px;
+}
+@container rz-version-banner (inline-size < 400px) {
+.stuck {
+--rz-vb-columns: minmax(0, 1fr);
+--rz-vb-action-align: start;
+--rz-vb-action-indent: calc(24px + var(--ha-space-3, 12px));
+}
+}
+@container rz-version-banner (inline-size < 340px) {
+.banner {
+--rz-vb-columns: minmax(0, 1fr);
+--rz-vb-action-align: start;
+--rz-vb-action-indent: calc(24px + var(--ha-space-3, 12px));
+}
+}
+@container rz-version-banner (inline-size < 180px) {
+.banner {
+--rz-vb-margin: var(--ha-space-1, 4px);
+--rz-vb-padding: var(--ha-space-2, 8px);
+--rz-vb-icon: none;
+--rz-vb-hyphens: auto;
+--rz-vb-action-align: stretch;
+--rz-vb-action-indent: 0px;
+--rz-vb-action-padding: 0 var(--ha-space-2, 8px);
+--rz-vb-action-wrap: normal;
+}
+}
+@media (forced-colors: active) {
+.icon {
+color: CanvasText;
+}
+}`}};customElements.get(ic)||customElements.define(ic,cu);function lu(e,t){return t.preview||!e?P:j`<rz-version-banner-r3
+    .hass=${e}
+    .domain=${t.domain}
+    .version=${t.version}
+    .name=${t.name}
+  ></rz-version-banner-r3>`}function X(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var uu,du=t((()=>{uu=(e,t,n)=>{e.dispatchEvent(new CustomEvent(t,{detail:n,bubbles:!0,composed:!0}))}})),ed=/* @__PURE__ */ n({BadegewaesserAustriaCardEditor:()=>Z}),td,nd,rd,Z,id=t((()=>{R(),ua(),du(),td=[{name:`device`,required:!0,selector:{device:{filter:{integration:us}}}},{name:`name`,selector:{text:{}}},{name:`show_photo`,selector:{boolean:{}}},{name:`show_map`,selector:{boolean:{}}},{name:`show_season_track`,selector:{boolean:{}}},{name:`show_readings`,selector:{boolean:{}}},{name:`show_attribution`,selector:{boolean:{}}}],nd=/* @__PURE__ */ new Set([`show_photo`,`show_map`]),rd=td.filter(e=>!nd.has(e.name)),Z=class extends L{constructor(...e){super(...e),this._computeLabel=e=>H(`editor.${e.name}`,tc(this.hass)),this._computeHelper=e=>{let t=`editor.${e.name}_helper`,n=H(t,tc(this.hass));return n===t?void 0:n},this._valueChanged=e=>{let t=ri(e.detail.value);this._config=t,uu(this,`config-changed`,{config:t})}}setConfig(e){this._config=e}render(){return!this.hass||!this._config?P:j`
       <ha-form
         .hass=${this.hass}
-        .data=${ri(this._config)}
-        .schema=${this._hasPhoto()?lc:dc}
+        .data=${ni(this._config)}
+        .schema=${this._hasPhoto()?td:rd}
         .computeLabel=${this._computeLabel}
         .computeHelper=${this._computeHelper}
         @value-changed=${this._valueChanged}
       ></ha-form>
-    `}_hasPhoto(){let e=B(this.hass,this._config);return e?Object.values(this.hass?.entities??{}).some(t=>t.device_id===e&&t.platform===`badegewaesser_austria`&&t.translation_key===`photo`):!1}},Y([R({attribute:!1})],X.prototype,`hass`,void 0),Y([z()],X.prototype,`_config`,void 0),X=Y([nr(`badegewaesser-austria-card-editor`)],X)}));tr(),ti(),si(),to(),ac();var Z={temperature:`water_temperature`,quality:`water_quality`,eColi:`e_coli`,enterococci:`enterococci`,secchi:`secchi_depth`,lastSample:`last_sample`,closed:`closed`,season:`bathing_season`,photo:nc},tl={excellent:{icon:`mdi:star`,count:3},good:{icon:`mdi:star`,count:2},sufficient:{icon:`mdi:star`,count:1},poor:{icon:`mdi:minus`,count:1}},Q={temperature:`mdi:thermometer-water`,secchi:`mdi:eye-outline`,e_coli:`mdi:bacteria`,enterococci:`mdi:bacteria-outline`},nl=.2,rl=.2,il={up:`mdi:arrow-up`,down:`mdi:arrow-down`,steady:`mdi:arrow-right`};function al(e,t,n){let r=e.at(-1),i=r?t(r):null;if(!r||i==null)return null;let a=e.slice(0,-1).filter(e=>t(e)!=null).at(-1);if(!a)return null;let o=Math.round((i-(t(a)??i))*1e3)/1e3;return{direction:n(r,a,o)?`steady`:o>0?`up`:`down`,delta:o}}var ol=e=>al(e,e=>e.secchi_depth,(e,t,n)=>Math.abs(n)<nl);function sl(e,t){let n=e=>e[`${t}_below_limit`]===!0;return al(e,e=>e[t],(e,r,i)=>{if(n(e)&&n(r))return!0;let a=Math.max(e[t]??0,r[t]??0);return Math.abs(i)<=rl*a})}function cl(e){let t=e?.attributes.latitude,n=e?.attributes.longitude;if(typeof t==`number`&&typeof n==`number`&&Number.isFinite(t)&&Number.isFinite(n)&&t!==0&&n!==0&&!(Math.abs(t)>90||Math.abs(n)>180))return{latitude:t,longitude:n}}function ll(e){let t=cl(e);if(!t)return;let n=t.latitude.toFixed(6),r=t.longitude.toFixed(6);return`https://www.openstreetmap.org/?mlat=${n}&mlon=${r}#map=16/${n}/${r}`}function ul(e){let t=e?.config?.components;return Array.isArray(t)&&t.includes(`map_tiles`)}var dl=13;function eu(e){return{type:`map`,entities:[{entity:e,label_mode:`icon`}],theme_mode:`auto`,hours_to_show:0,default_zoom:dl}}function tu(e,t,n,r){if(!e.device&&!e.entity)return V(`error.no_device`,r);if(!e.device&&e.entity){let n=t.entities?.[e.entity];if(!n||!t.states[e.entity])return V(`error.entity_missing`,r,{entity:e.entity});if(n.platform!==`badegewaesser_austria`)return V(`error.not_this_integration`,r,{entity:e.entity})}if(Object.keys(n).length===0)return V(`error.device_missing`,r)}var $=class extends L{constructor(...e){super(...e),this.preview=!1,this._hoveredPoint=null,this._trackHover=null,this._trackPinned=null,this._photoTip=!1,this._photoTipHovered=!1,this._photoTipPinned=!1,this._versionChecked=!1,this._showMap=!1,this._mapFailed=!1,this._mapLoading=!1,this._reload=async()=>{try{if(`caches`in window){let e=await caches.keys();await Promise.all(e.map(e=>caches.delete(e)))}}catch{}location.reload()},this._mapWheel={handleEvent:e=>{e.ctrlKey||e.stopPropagation()},capture:!0,passive:!0}}static{this.styles=[ni,ec]}static async getConfigElement(){return await Promise.resolve().then(()=>(el(),cc)),document.createElement(`badegewaesser-austria-card-editor`)}static getStubConfig(e){return{device:Object.values(e.entities??{}).find(e=>e.platform===`badegewaesser_austria`&&e.device_id)?.device_id??``}}setConfig(e){if(!e)throw Error(V(`error.no_device`,void 0));this._config=ri(e)}getCardSize(){let e=this._config??ri({}),t=1;return this._showsPhoto()&&(t+=4),e.show_season_track&&(t+=1),e.show_readings&&(t+=3),t}_showsPhoto(){let e=this._config??ri({}),t=this.hass?this._siteEntities()?.[Z.photo]:void 0;return e.show_photo&&(!this.hass||W(t))}getGridOptions(){return{columns:12,min_columns:6,rows:`auto`,min_rows:this._showsPhoto()?4:2}}connectedCallback(){super.connectedCallback(),typeof ResizeObserver<`u`&&(this._resizeObserver=new ResizeObserver(e=>{let t=Math.round(e[0]?.contentRect.width??0);t>0&&t!==this._width&&(this._width=t)}),this._resizeObserver.observe(this))}disconnectedCallback(){this._resizeObserver?.disconnect(),this._resizeObserver=void 0,super.disconnectedCallback()}willUpdate(e){let t=this._mapCard;if(t&&(e.has(`hass`)&&this.hass&&(t.hass=this.hass),e.has(`_config`))){let e=this._siteEntities()?.[Z.temperature]?.entity_id;e&&e!==this._mapEntityId&&(t.setConfig?.(eu(e)),this._mapEntityId=e)}}updated(){this._checkVersion()}async _checkVersion(){if(!this._versionChecked&&this.hass?.callWS){this._versionChecked=!0;try{let e=await this.hass.callWS({type:`${tc}/card_version`});e?.version&&e.version!==`0.3.1`&&(this._staleVersion=e.version)}catch{}}}_siteEntities(){let e=this.hass,t=B(e,this._config);if(!e||!t)return;let n={};for(let r of Object.values(e.entities??{}))r.device_id===t&&r.platform===`badegewaesser_austria`&&r.translation_key&&(n[r.translation_key]=e.states[r.entity_id]);return n}_deviceName(){let e=B(this.hass,this._config),t=e?this.hass?.devices?.[e]:void 0;return t?.name_by_user??t?.name}render(){let e=this._config,t=this.hass;if(!e||!t)return P;let n=K(t),r=this._siteEntities()??{},i=tu(e,t,r,n);if(i)return this._renderAlert(i);let a=e.name??this._deviceName()??``;if(Object.values(r).every(e=>!e||e.state===`unavailable`))return this._renderAlert(V(`card.unreachable_detail`,n),{heading:V(`card.unreachable`,n),title:a});let o=r[Z.temperature],s=r[Z.closed],c=r[Z.season],l=o?.attributes.season_samples??[],u=c?.state===`on`,d=s?.state===`on`,f=r[Z.photo],p=e.show_photo?this._photoUrl(f):void 0,m=p!==void 0&&this._photoFailed!==p,h=this._renderMapLink(a,ll(o),n),g=m&&e.show_map&&!this._mapFailed&&cl(o)!==void 0&&ul(t)?o?.entity_id:void 0;return j`
+    `}_hasPhoto(){let e=V(this.hass,this._config);return e?Object.values(this.hass?.entities??{}).some(t=>t.device_id===e&&t.platform===`badegewaesser_austria`&&t.translation_key===`photo`):!1}},X([z({attribute:!1})],Z.prototype,`hass`,void 0),X([B()],Z.prototype,`_config`,void 0),Z=X([tr(`badegewaesser-austria-card-editor`)],Z)}));R(),ei(),oi(),ua(),rc();var Q={temperature:`water_temperature`,quality:`water_quality`,eColi:`e_coli`,enterococci:`enterococci`,secchi:`secchi_depth`,lastSample:`last_sample`,closed:`closed`,season:`bathing_season`,photo:ds},ad={excellent:{icon:`mdi:star`,count:3},good:{icon:`mdi:star`,count:2},sufficient:{icon:`mdi:star`,count:1},poor:{icon:`mdi:minus`,count:1}},od={temperature:`mdi:thermometer-water`,secchi:`mdi:eye-outline`,e_coli:`mdi:bacteria`,enterococci:`mdi:bacteria-outline`},sd=.2,cd=.2,ld={up:`mdi:arrow-up`,down:`mdi:arrow-down`,steady:`mdi:arrow-right`};function ud(e,t,n){let r=e.at(-1),i=r?t(r):null;if(!r||i==null)return null;let a=e.slice(0,-1).filter(e=>t(e)!=null).at(-1);if(!a)return null;let o=Math.round((i-(t(a)??i))*1e3)/1e3;return{direction:n(r,a,o)?`steady`:o>0?`up`:`down`,delta:o}}var dd=e=>ud(e,e=>e.secchi_depth,(e,t,n)=>Math.abs(n)<sd);function ef(e,t){let n=e=>e[`${t}_below_limit`]===!0;return ud(e,e=>e[t],(e,r,i)=>{if(n(e)&&n(r))return!0;let a=Math.max(e[t]??0,r[t]??0);return Math.abs(i)<=cd*a})}function tf(e){let t=e?.attributes.latitude,n=e?.attributes.longitude;if(typeof t==`number`&&typeof n==`number`&&Number.isFinite(t)&&Number.isFinite(n)&&t!==0&&n!==0&&!(Math.abs(t)>90||Math.abs(n)>180))return{latitude:t,longitude:n}}function nf(e){let t=tf(e);if(!t)return;let n=t.latitude.toFixed(6),r=t.longitude.toFixed(6);return`https://www.openstreetmap.org/?mlat=${n}&mlon=${r}#map=16/${n}/${r}`}function rf(e){let t=e?.config?.components;return Array.isArray(t)&&t.includes(`map_tiles`)}var af=13;function of(e){return{type:`map`,entities:[{entity:e,label_mode:`icon`}],theme_mode:`auto`,hours_to_show:0,default_zoom:af}}function sf(e,t,n,r){if(!e.device&&!e.entity)return H(`error.no_device`,r);if(!e.device&&e.entity){let n=t.entities?.[e.entity];if(!n||!t.states[e.entity])return H(`error.entity_missing`,r,{entity:e.entity});if(n.platform!==`badegewaesser_austria`)return H(`error.not_this_integration`,r,{entity:e.entity})}if(Object.keys(n).length===0)return H(`error.device_missing`,r)}var $=class extends L{constructor(...e){super(...e),this.preview=!1,this._hoveredPoint=null,this._trackHover=null,this._trackPinned=null,this._photoTip=!1,this._photoTipHovered=!1,this._photoTipPinned=!1,this._showMap=!1,this._mapFailed=!1,this._mapLoading=!1,this._mapWheel={handleEvent:e=>{e.ctrlKey||e.stopPropagation()},capture:!0,passive:!0}}static{this.styles=[ti,ls]}static async getConfigElement(){return await Promise.resolve().then(()=>(id(),ed)),document.createElement(`badegewaesser-austria-card-editor`)}static getStubConfig(e){return{device:Object.values(e.entities??{}).find(e=>e.platform===`badegewaesser_austria`&&e.device_id)?.device_id??``}}setConfig(e){if(!e)throw Error(H(`error.no_device`,void 0));this._config=ni(e)}getCardSize(){let e=this._config??ni({}),t=1;return this._showsPhoto()&&(t+=4),e.show_season_track&&(t+=1),e.show_readings&&(t+=3),t}_showsPhoto(){let e=this._config??ni({}),t=this.hass?this._siteEntities()?.[Q.photo]:void 0;return e.show_photo&&(!this.hass||G(t))}getGridOptions(){return{columns:12,min_columns:6,rows:`auto`,min_rows:this._showsPhoto()?4:2}}connectedCallback(){super.connectedCallback(),typeof ResizeObserver<`u`&&(this._resizeObserver=new ResizeObserver(e=>{let t=Math.round(e[0]?.contentRect.width??0);t>0&&t!==this._width&&(this._width=t)}),this._resizeObserver.observe(this))}disconnectedCallback(){this._resizeObserver?.disconnect(),this._resizeObserver=void 0,super.disconnectedCallback()}willUpdate(e){let t=this._mapCard;if(t&&(e.has(`hass`)&&this.hass&&(t.hass=this.hass),e.has(`_config`))){let e=this._siteEntities()?.[Q.temperature]?.entity_id;e&&e!==this._mapEntityId&&(t.setConfig?.(of(e)),this._mapEntityId=e)}}_siteEntities(){let e=this.hass,t=V(e,this._config);if(!e||!t)return;let n={};for(let r of Object.values(e.entities??{}))r.device_id===t&&r.platform===`badegewaesser_austria`&&r.translation_key&&(n[r.translation_key]=e.states[r.entity_id]);return n}_deviceName(){let e=V(this.hass,this._config),t=e?this.hass?.devices?.[e]:void 0;return t?.name_by_user??t?.name}render(){let e=this._config,t=this.hass;if(!e||!t)return P;let n=tc(t),r=this._siteEntities()??{},i=sf(e,t,r,n);if(i)return this._renderAlert(i);let a=e.name??this._deviceName()??``;if(Object.values(r).every(e=>!e||e.state===`unavailable`))return this._renderAlert(H(`card.unreachable_detail`,n),{heading:H(`card.unreachable`,n),title:a});let o=r[Q.temperature],s=r[Q.closed],c=r[Q.season],l=o?.attributes.season_samples??[],u=c?.state===`on`,d=s?.state===`on`,f=r[Q.photo],p=e.show_photo?this._photoUrl(f):void 0,m=p!==void 0&&this._photoFailed!==p,h=this._renderMapLink(a,nf(o),n),g=m&&e.show_map&&!this._mapFailed&&tf(o)!==void 0&&rf(t)?o?.entity_id:void 0;return j`
       <ha-card>
+        ${this._renderVersionBanner()}
         ${m?this._renderHero(p,f,a,h,g,o,l,n):P}
-        ${this._renderVersionBanner(n)}
         ${d?this._renderClosure(s,n):P}
         <div class="body">
           ${m?P:this._renderHeader(a,h,o,l,n)}
           ${e.show_season_track?this._renderSeason(o,r,l,u,n,m):P}
           ${e.show_readings?this._renderReadings(r,l,n):P}
-          ${e.show_attribution?j`<p class="attribution">${V(`card.attribution`,n)}</p>`:P}
+          ${e.show_attribution?j`<p class="attribution">${H(`card.attribution`,n)}</p>`:P}
         </div>
       </ha-card>
     `}_renderAlert(e,t){return t?j`
       <ha-card>
-        ${this._renderVersionBanner(K(this.hass))}
+        ${this._renderVersionBanner()}
         <div class="body">
           ${t.title?j`<div class="heading"><h2 class="title">${t.title}</h2></div>`:P}
           <ha-alert class="unreachable" alert-type="warning" .title=${t.heading}
@@ -828,31 +934,22 @@ forced-color-adjust: none;
       </ha-card>
     `:j`
         <ha-card>
+          ${this._renderVersionBanner()}
           <div class="body"><ha-alert alert-type="error">${e}</ha-alert></div>
         </ha-card>
-      `}_renderVersionBanner(e){return!this._staleVersion||this.preview?P:j`
-      <div class="version-banner">
-        <ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon>
-        <span
-          >${V(`version.mismatch`,e,{card:ci,integration:this._staleVersion})}</span
-        >
-        <button type="button" @click=${this._reload}>
-          ${V(`version.reload`,e)}
-        </button>
-      </div>
-    `}_renderClosure(e,t){let n=e?.attributes.closure_reason;return j`
+      `}_renderVersionBanner(){return lu(this.hass,{domain:us,version:si,name:`Badegewässer Austria`,preview:this.preview})}_renderClosure(e,t){let n=e?.attributes.closure_reason;return j`
       <div class="closure">
         <ha-icon icon="mdi:close-octagon" aria-hidden="true"></ha-icon>
-        <span>${V(`card.closed`,t)}</span>
+        <span>${H(`card.closed`,t)}</span>
         ${typeof n==`string`&&n?j`<span class="closure-reason">${n}</span>`:P}
       </div>
-    `}_renderHero(e,t,n,r,i,a,o,s){let c=t?.attributes.attribution,l=typeof c==`string`?c:``,u=B(this.hass,this._config),d=u?this.hass?.devices?.[u]?.model:void 0,f=q(G(a),s),p=a?.attributes.unit_of_measurement,m=o.at(-1),h=this._showMap&&i!==void 0,g=[`hero`,i?`has-map`:``,h?`is-map`:``].filter(Boolean).join(` `);return j`
+    `}_renderHero(e,t,n,r,i,a,o,s){let c=t?.attributes.attribution,l=typeof c==`string`?c:``,u=V(this.hass,this._config),d=u?this.hass?.devices?.[u]?.model:void 0,f=q(K(a),s),p=a?.attributes.unit_of_measurement,m=o.at(-1),h=this._showMap&&i!==void 0,g=[`hero`,i?`has-map`:``,h?`is-map`:``].filter(Boolean).join(` `);return j`
       <div class=${g}>
         <div class="hero-photo" ?inert=${h}>
           <img
             class="hero-img"
             src=${e}
-            alt=${V(`card.photo_alt`,s,{name:n})}
+            alt=${H(`card.photo_alt`,s,{name:n})}
             width="600"
             height="210"
             decoding="async"
@@ -864,13 +961,13 @@ forced-color-adjust: none;
             <p class=${f===null?`hero-temperature is-missing`:`hero-temperature`}>
               <ha-icon
                 class="hero-icon"
-                icon=${Q.temperature}
+                icon=${od.temperature}
                 aria-hidden="true"
               ></ha-icon
               ><span class="hero-value">${f??`—`}</span>${f!==null&&typeof p==`string`?j`<span class="hero-unit">${p}</span>`:P}
             </p>
             ${m?j`<p class="hero-sampled">
-                  ${V(`card.sampled_on`,s,{date:J(/* @__PURE__ */ new Date(`${m.date}T00:00:00Z`),s)})}
+                  ${H(`card.sampled_on`,s,{date:J(/* @__PURE__ */ new Date(`${m.date}T00:00:00Z`),s)})}
                 </p>`:P}
           </div>
         </div>
@@ -881,7 +978,7 @@ forced-color-adjust: none;
                 ${this._mapCard??P}
               </div>`:P}
       </div>
-    `}_renderMapToggle(e,t,n){let r=V(t?`card.show_photo`:`card.show_map`,n);return j`<button
+    `}_renderMapToggle(e,t,n){let r=H(t?`card.show_photo`:`card.show_map`,n);return j`<button
       type="button"
       class="map-toggle"
       aria-label=${r}
@@ -889,7 +986,7 @@ forced-color-adjust: none;
       @click=${()=>this._toggleMap(e)}
     >
       <ha-icon icon=${t?`mdi:image-outline`:`mdi:map-outline`} aria-hidden="true"></ha-icon>
-    </button>`}_toggleMap(e){this._showMap=!this._showMap,this._photoTipHovered=!1,this._photoTipPinned=!1,this._photoTip=!1,this._showMap&&this._createMap(e)}async _createMap(e){if(!(this._mapCard||this._mapLoading)){this._mapLoading=!0;try{let t=await window.loadCardHelpers?.();if(!t)throw Error(`window.loadCardHelpers is not available`);let n=t.createCardElement(eu(e));n.layout=`grid`,this.hass&&(n.hass=this.hass),n.classList.add(`hero-map-card`),this._mapEntityId=e,this._mapCard=n}catch(e){console.warn(`badegewaesser-austria-card: the map could not be created`,e),this._mapFailed=!0,this._showMap=!1}finally{this._mapLoading=!1}}}_renderPhotoCredit(e,t,n){let r=()=>{this._photoTip=this._photoTipHovered||this._photoTipPinned},i=()=>{this._photoTipHovered=!1,this._photoTipPinned=!1,r()};return j`
+    </button>`}_toggleMap(e){this._showMap=!this._showMap,this._photoTipHovered=!1,this._photoTipPinned=!1,this._photoTip=!1,this._showMap&&this._createMap(e)}async _createMap(e){if(!(this._mapCard||this._mapLoading)){this._mapLoading=!0;try{let t=await window.loadCardHelpers?.();if(!t)throw Error(`window.loadCardHelpers is not available`);let n=t.createCardElement(of(e));n.layout=`grid`,this.hass&&(n.hass=this.hass),n.classList.add(`hero-map-card`),this._mapEntityId=e,this._mapCard=n}catch(e){console.warn(`badegewaesser-austria-card: the map could not be created`,e),this._mapFailed=!0,this._showMap=!1}finally{this._mapLoading=!1}}}_renderPhotoCredit(e,t,n){let r=()=>{this._photoTip=this._photoTipHovered||this._photoTipPinned},i=()=>{this._photoTipHovered=!1,this._photoTipPinned=!1,r()};return j`
       <div
         class="photo-info"
         ?hidden=${n}
@@ -899,7 +996,7 @@ forced-color-adjust: none;
         <button
           type="button"
           class="photo-info-button"
-          aria-label=${V(`card.photo_credit`,t)}
+          aria-label=${H(`card.photo_credit`,t)}
           aria-describedby="photo-tip"
           @click=${()=>{this._photoTipPinned=!this._photoTipPinned,r()}}
           @focus=${()=>{this._photoTipHovered=!0,r()}}
@@ -910,10 +1007,10 @@ forced-color-adjust: none;
         </button>
         <div class="photo-tip" id="photo-tip" role="tooltip" ?hidden=${!this._photoTip}>
           <span>${e}</span>
-          <span class="photo-tip-source">${V(`card.photo_source`,t)}</span>
+          <span class="photo-tip-source">${H(`card.photo_source`,t)}</span>
         </div>
       </div>
-    `}_photoUrl(e){let t=e?.attributes.entity_picture;if(e&&W(e)&&typeof t==`string`)return this._photo?.state!==e.state&&(this._photo={state:e.state,url:t}),this._photo.url}_onPhotoError(e){let t=this._siteEntities()?.[Z.photo]?.attributes.entity_picture;typeof t==`string`&&t!==e?(this._photo=void 0,this.requestUpdate()):this._photoFailed=e}_renderMapLink(e,t,n){if(!t)return P;let r=V(`card.map_link`,n,{name:e});return j`<a
+    `}_photoUrl(e){let t=e?.attributes.entity_picture;if(e&&G(e)&&typeof t==`string`)return this._photo?.state!==e.state&&(this._photo={state:e.state,url:t}),this._photo.url}_onPhotoError(e){let t=this._siteEntities()?.[Q.photo]?.attributes.entity_picture;typeof t==`string`&&t!==e?(this._photo=void 0,this.requestUpdate()):this._photoFailed=e}_renderMapLink(e,t,n){if(!t)return P;let r=H(`card.map_link`,n,{name:e});return j`<a
       class="map-link"
       href=${t}
       target="_blank"
@@ -923,18 +1020,18 @@ forced-color-adjust: none;
       ><ha-icon icon="mdi:map-marker" aria-hidden="true"></ha-icon
     ></a>`}_renderTrend(e,t){return e?j`<ha-icon
         class="tile-trend"
-        icon=${il[e.direction]}
+        icon=${ld[e.direction]}
         aria-hidden="true"
       ></ha-icon
       ><span class="visually-hidden"
-        >${V(`card.tile_trend_${e.direction}`,t)}</span
-      >`:P}_renderHeader(e,t,n,r,i){let a=q(G(n),i),o=n?.attributes.unit_of_measurement,s=r.at(-1);return j`
+        >${H(`card.tile_trend_${e.direction}`,t)}</span
+      >`:P}_renderHeader(e,t,n,r,i){let a=q(K(n),i),o=n?.attributes.unit_of_measurement,s=r.at(-1);return j`
       <div class="header">
         <div class="heading"><h2 class="title">${e}</h2>${t}</div>
         <p class="reading">
           <ha-icon
             class="reading-icon"
-            icon=${Q.temperature}
+            icon=${od.temperature}
             aria-hidden="true"
           ></ha-icon
           ><span class=${a===null?`temperature is-missing`:`temperature`}
@@ -944,63 +1041,63 @@ forced-color-adjust: none;
         <div class="meta">
           ${this._renderPlace()}
           ${s?j`<p class="sampled">
-                ${V(`card.sampled_on`,i,{date:J(/* @__PURE__ */ new Date(`${s.date}T00:00:00Z`),i)})}
+                ${H(`card.sampled_on`,i,{date:J(/* @__PURE__ */ new Date(`${s.date}T00:00:00Z`),i)})}
               </p>`:P}
         </div>
       </div>
-    `}_renderPlace(){let e=B(this.hass,this._config),t=e?this.hass?.devices?.[e]?.model:void 0;return t?j`<p class="place">${t}</p>`:P}_renderSeason(e,t,n,r,i,a=!1){let o=e?.attributes.unit_of_measurement,s=n.at(-1),c=s?/* @__PURE__ */ new Date(`${s.date}T00:00:00Z`):null,l={samples:n,now:/* @__PURE__ */ new Date,inSeason:r,language:i,formatDate:e=>J(e,i),hovered:this._hoveredPoint,onHover:e=>{this._hoveredPoint=e},formatLabel:e=>`${q(e,i)??``}°`,axisWidth:this._width?this._width-48:void 0,formatTemperature:e=>q(e,i)===null?V(`card.not_measured`,i):`${q(e,i)} ${typeof o==`string`?o:`°C`}`,...this._trackMetric(this._trackHover??this._trackPinned,t,i)};return j`
+    `}_renderPlace(){let e=V(this.hass,this._config),t=e?this.hass?.devices?.[e]?.model:void 0;return t?j`<p class="place">${t}</p>`:P}_renderSeason(e,t,n,r,i,a=!1){let o=e?.attributes.unit_of_measurement,s=n.at(-1),c=s?/* @__PURE__ */ new Date(`${s.date}T00:00:00Z`):null,l={samples:n,now:/* @__PURE__ */ new Date,inSeason:r,language:i,formatDate:e=>J(e,i),hovered:this._hoveredPoint,onHover:e=>{this._hoveredPoint=e},formatLabel:e=>`${q(e,i)??``}°`,axisWidth:this._width?this._width-48:void 0,formatTemperature:e=>q(e,i)===null?H(`card.not_measured`,i):`${q(e,i)} ${typeof o==`string`?o:`°C`}`,...this._trackMetric(this._trackHover??this._trackPinned,t,i)};return j`
       <div class="season">
         ${a&&c?j`<div class="reading-block hero-fallback">
               <p class="sampled">
-                ${V(`card.sampled_on`,i,{date:J(c,i)})}
+                ${H(`card.sampled_on`,i,{date:J(c,i)})}
               </p>
             </div>`:P}
-        ${ds(l)}
-        ${n.length===0?j`<p class="season-status">${V(`card.no_samples`,i)}</p>`:P}
-        <p class="visually-hidden">${ls(l)}</p>
+        ${cs(l)}
+        ${n.length===0?j`<p class="season-status">${H(`card.no_samples`,i)}</p>`:P}
+        <p class="visually-hidden">${os(l)}</p>
       </div>
-    `}_trackMetric(e,t,n){if(!e)return{};let r=t[e]?.attributes.unit_of_measurement,i=typeof r==`string`?` ${r}`:``,a=V(`card.not_measured`,n);if(e===Z.secchi)return{read:e=>e.secchi_depth,formatLabel:e=>`${q(e,n)??``}${i}`,formatTemperature:e=>e===null?a:`${q(e,n,2)??``}${i}`};let o=(t,r)=>ic(t,r[`${e}_below_limit`]===!0,n);return{read:t=>t[e],formatLabel:(e,t)=>o(e,t)??``,formatTemperature:(e,t)=>{let n=o(e,t);return n===null?a:`${n}${i}`}}}_tileClass(e){return(this._trackHover??this._trackPinned)===e?`tile is-trackable is-tracked`:`tile is-trackable`}_pinTrack(e){this._trackPinned=this._trackPinned===e?null:e}_renderReadings(e,t,n){let r=e[Z.quality],i=e[Z.secchi],a=r?.attributes.rating_year,o=W(r),s=r?.state??``,c=o?tl[s]:void 0,l=i?.attributes.unit_of_measurement,u=W(i)?ol(t):null;return j`
+    `}_trackMetric(e,t,n){if(!e)return{};let r=t[e]?.attributes.unit_of_measurement,i=typeof r==`string`?` ${r}`:``,a=H(`card.not_measured`,n);if(e===Q.secchi)return{read:e=>e.secchi_depth,formatLabel:e=>`${q(e,n)??``}${i}`,formatTemperature:e=>e===null?a:`${q(e,n,2)??``}${i}`};let o=(t,r)=>nc(t,r[`${e}_below_limit`]===!0,n);return{read:t=>t[e],formatLabel:(e,t)=>o(e,t)??``,formatTemperature:(e,t)=>{let n=o(e,t);return n===null?a:`${n}${i}`}}}_tileClass(e){return(this._trackHover??this._trackPinned)===e?`tile is-trackable is-tracked`:`tile is-trackable`}_pinTrack(e){this._trackPinned=this._trackPinned===e?null:e}_renderReadings(e,t,n){let r=e[Q.quality],i=e[Q.secchi],a=r?.attributes.rating_year,o=G(r),s=r?.state??``,c=o?ad[s]:void 0,l=i?.attributes.unit_of_measurement,u=G(i)?dd(t):null;return j`
       <dl class="tiles">
         <div class="tile">
           <dt>
-            ${V(`card.water_quality`,n)}${c?j`<span class=${`quality-symbol is-${s}`} aria-hidden="true"
+            ${H(`card.water_quality`,n)}${c?j`<span class=${`quality-symbol is-${s}`} aria-hidden="true"
                   >${Array.from({length:c.count},()=>j`<ha-icon icon=${c.icon}></ha-icon>`)}</span
                 >`:P}
           </dt>
           <dd class="tile-value">
-            ${V(o?`quality.${s}`:`card.no_rating`,n)}
+            ${H(o?`quality.${s}`:`card.no_rating`,n)}
           </dd>
           ${typeof a==`number`?j`<dd class="tile-detail">
-                ${V(`card.rating_year`,n,{year:a})}
+                ${H(`card.rating_year`,n,{year:a})}
               </dd>`:P}
         </div>
         <div
-          class=${this._tileClass(Z.secchi)}
-          @pointerenter=${()=>{this._trackHover=Z.secchi}}
+          class=${this._tileClass(Q.secchi)}
+          @pointerenter=${()=>{this._trackHover=Q.secchi}}
           @pointerleave=${()=>{this._trackHover=null}}
-          @click=${()=>this._pinTrack(Z.secchi)}
+          @click=${()=>this._pinTrack(Q.secchi)}
         >
-          <dt>${V(`card.secchi_depth`,n)}</dt>
+          <dt>${H(`card.secchi_depth`,n)}</dt>
           <dd class="tile-value">
-            ${this._renderReadingIcon(Q.secchi)}${q(G(i),n,2)??`—`}${this._renderTail(W(i)&&typeof l==`string`?l:void 0,u,n)}
+            ${this._renderReadingIcon(od.secchi)}${q(K(i),n,2)??`—`}${this._renderTail(G(i)&&typeof l==`string`?l:void 0,u,n)}
           </dd>
         </div>
-        ${this._renderCount(Z.eColi,e[Z.eColi],sl(t,`e_coli`),n)}
-        ${this._renderCount(Z.enterococci,e[Z.enterococci],sl(t,`enterococci`),n)}
+        ${this._renderCount(Q.eColi,e[Q.eColi],ef(t,`e_coli`),n)}
+        ${this._renderCount(Q.enterococci,e[Q.enterococci],ef(t,`enterococci`),n)}
       </dl>
     `}_renderTail(e,t,n){return e===void 0&&!t?P:j`<span class="tile-tail"
       >${e===void 0?P:j`<span class="unit">${e}</span>`}${this._renderTrend(t,n)}</span
-    >`}_renderReadingIcon(e){return j`<ha-icon class="tile-icon" icon=${e} aria-hidden="true"></ha-icon>`}_renderCount(e,t,n,r){let i=t?.attributes.below_detection_limit===!0,a=ic(G(t),i,r),o=t?.attributes.unit_of_measurement,s=a===null?null:n;return j`
+    >`}_renderReadingIcon(e){return j`<ha-icon class="tile-icon" icon=${e} aria-hidden="true"></ha-icon>`}_renderCount(e,t,n,r){let i=t?.attributes.below_detection_limit===!0,a=nc(K(t),i,r),o=t?.attributes.unit_of_measurement,s=a===null?null:n;return j`
       <div
         class=${this._tileClass(e)}
         @pointerenter=${()=>{this._trackHover=e}}
         @pointerleave=${()=>{this._trackHover=null}}
         @click=${()=>this._pinTrack(e)}
       >
-        <dt>${V(`card.${e}`,r)}</dt>
+        <dt>${H(`card.${e}`,r)}</dt>
         <dd class="tile-value">
-          ${this._renderReadingIcon(Q[e])}${a??`—`}${this._renderTail(a!==null&&typeof o==`string`?o:void 0,s,r)}
+          ${this._renderReadingIcon(od[e])}${a??`—`}${this._renderTail(a!==null&&typeof o==`string`?o:void 0,s,r)}
         </dd>
-        ${i?j`<dd class="tile-detail">${V(`card.below_limit`,r)}</dd>`:P}
+        ${i?j`<dd class="tile-detail">${H(`card.below_limit`,r)}</dd>`:P}
       </div>
-    `}};Y([R({attribute:!1})],$.prototype,`hass`,void 0),Y([R({reflect:!0})],$.prototype,`layout`,void 0),Y([R({type:Boolean})],$.prototype,`preview`,void 0),Y([z()],$.prototype,`_config`,void 0),Y([z()],$.prototype,`_staleVersion`,void 0),Y([z()],$.prototype,`_hoveredPoint`,void 0),Y([z()],$.prototype,`_trackHover`,void 0),Y([z()],$.prototype,`_trackPinned`,void 0),Y([z()],$.prototype,`_photoTip`,void 0),Y([z()],$.prototype,`_photoFailed`,void 0),Y([z()],$.prototype,`_width`,void 0),Y([z()],$.prototype,`_showMap`,void 0),Y([z()],$.prototype,`_mapCard`,void 0),Y([z()],$.prototype,`_mapFailed`,void 0),$=Y([nr(li)],$);var nu=window;nu.customCards=nu.customCards??[],nu.customCards.push({type:li,name:`Badegewässer Austria`,description:`Wasserqualität und Temperatur eines österreichischen Badegewässers`,preview:!0,documentationURL:`https://github.com/rolandzeiner/badegewaesser-austria`,getEntitySuggestion:(e,t)=>{let n=e.entities?.[t];return n?.platform!==`badegewaesser_austria`||!n.device_id?null:{config:{type:`custom:${li}`,device:n.device_id}}}});export{$ as BadegewaesserAustriaCard,sl as countTrend,eu as mapCardConfig,ol as secchiTrend,ul as servesMapTiles,ll as siteMapUrl,cl as sitePosition};
+    `}};X([z({attribute:!1})],$.prototype,`hass`,void 0),X([z({reflect:!0})],$.prototype,`layout`,void 0),X([z({type:Boolean})],$.prototype,`preview`,void 0),X([B()],$.prototype,`_config`,void 0),X([B()],$.prototype,`_hoveredPoint`,void 0),X([B()],$.prototype,`_trackHover`,void 0),X([B()],$.prototype,`_trackPinned`,void 0),X([B()],$.prototype,`_photoTip`,void 0),X([B()],$.prototype,`_photoFailed`,void 0),X([B()],$.prototype,`_width`,void 0),X([B()],$.prototype,`_showMap`,void 0),X([B()],$.prototype,`_mapCard`,void 0),X([B()],$.prototype,`_mapFailed`,void 0),$=X([tr(ci)],$);var cf=window;cf.customCards=cf.customCards??[],cf.customCards.push({type:ci,name:`Badegewässer Austria`,description:`Wasserqualität und Temperatur eines österreichischen Badegewässers`,preview:!0,documentationURL:`https://github.com/rolandzeiner/badegewaesser-austria`,getEntitySuggestion:(e,t)=>{let n=e.entities?.[t];return n?.platform!==`badegewaesser_austria`||!n.device_id?null:{config:{type:`custom:${ci}`,device:n.device_id}}}});export{$ as BadegewaesserAustriaCard,ef as countTrend,of as mapCardConfig,dd as secchiTrend,rf as servesMapTiles,nf as siteMapUrl,tf as sitePosition};
