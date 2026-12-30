@@ -17,10 +17,9 @@
  * labels step up onto a second or third row rather than overlap; see
  * labelRows.
  *
- * Rendered as a function into the CARD's shadow root rather than as its own
- * element. Custom properties do not cross shadow boundaries, so a separate
- * element would need its own copy of the token block — the exact drift that
- * silently turned a sibling integration's warning icons white.
+ * Rendered as a function into the card's shadow root rather than as its own
+ * element, so the card's class rules reach it: custom properties would inherit
+ * into a child element, rules such as .visually-hidden would not.
  */
 import { css, html, nothing, svg, type TemplateResult } from "lit";
 
@@ -46,11 +45,7 @@ const AXIS_START = { month: 5, day: 15 };
 const AXIS_END = { month: 8, day: 31 };
 
 // No viewBox: percentages resolve against the rendered element, and r / y stay
-// in CSS pixels. The first version used viewBox="0 0 300 44" with
-// preserveAspectRatio="none", which stretches the coordinate system
-// non-uniformly — at a rendered width of ~460px the x scale was 1.53 against a
-// y scale of 1.0, so every circle came out an ellipse and the month labels
-// were stretched with them.
+// in CSS pixels, so the dots stay circles at any width; see .track below.
 // Value labels on top, then the track, then the month names.
 const VALUE_Y = 10;
 const TRACK_Y = 24;
@@ -63,10 +58,10 @@ const LABEL_Y = 44;
 // and they collided. Centred, even a dot at the very end overhangs by half a
 // label, ~16px, inside the 24px of body padding plus track inset.
 const LABEL_PX = 36;
-// The axis width to assume before the card has measured itself: the
-// narrowest a sections grid allows, so the first paint errs towards two rows.
+// The axis width to assume before the card has measured itself: that of a
+// card about 290px wide, so the first paint errs towards more rows.
 const FALLBACK_AXIS_PX = 240;
-// Height of one label row, and so how far each extra row lifts everything.
+// Height of one label row, and so how far each extra row pushes the rest down.
 const LABEL_ROW = 14;
 // Measured over all 1102 gaps between consecutive samples (2026 season): the
 // median is 20 days and 14 is the most common, but 16 of 260 sites have a
@@ -120,7 +115,7 @@ const parseDate = (iso: string): Date | null => {
 /**
  * Which label row each sample's value goes in: 0 just above its dot, 1 and 2
  * above that. Greedy left to right: a label takes the lowest row whose last
- * label is at least minGap away. Null where the sample has no temperature,
+ * label is at least minGap away. Null where the sample has no such reading,
  * or in the rare cluster with no room in any row -- that dot keeps its value
  * on hover, on focus and in the text twin rather than printing over another.
  *
@@ -150,9 +145,8 @@ export interface SeasonTrackOptions {
   hovered?: number | null;
   /** Called on hover and on keyboard focus, so both behave identically. */
   onHover?: (index: number | null) => void;
-  /** Today, for the in-season fill. */
+  /** Today, where the fill ends. */
   now: Date;
-  inSeason: boolean;
   language: string | undefined;
   /** Formats a sample date for the accessible description and tooltips. */
   formatDate: (date: Date) => string;
@@ -206,9 +200,8 @@ export function renderSeasonTrack(options: SeasonTrackOptions): TemplateResult {
   } = options;
   const read = readerOf(options);
 
-  // Progress is read off the axis itself rather than the in-season flag: past
-  // 31 August the axis is simply complete, which is what makes an out-of-season
-  // card look finished instead of broken.
+  // Past 31 August the axis is simply complete, which is what makes an
+  // out-of-season card look finished instead of broken.
   const progress = seasonFraction(now);
   const points = samples
     .map((sample) => ({ sample, date: parseDate(sample.date) }))
@@ -224,7 +217,7 @@ export function renderSeasonTrack(options: SeasonTrackOptions): TemplateResult {
     })),
     LABEL_PX / (axisWidth && axisWidth > 0 ? axisWidth : FALLBACK_AXIS_PX),
   );
-  // Each extra label row lifts the track and the month names with it.
+  // Each extra label row pushes the track and the month names down.
   const lift = Math.max(0, ...rows.map((row) => row ?? 0)) * LABEL_ROW;
   const trackY = TRACK_Y + lift;
 

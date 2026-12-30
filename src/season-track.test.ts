@@ -31,8 +31,7 @@ describe("seasonFraction", () => {
   });
 
   it("puts a late-August sample near the end of the axis", () => {
-    // 20 August is ~90% of 15 May to 31 August. It was ~69% while the axis
-    // wrongly ran to 30 September.
+    // 20 August is ~90% of 15 May to 31 August.
     expect(seasonFraction(at("2026-08-20"))).toBeGreaterThan(0.85);
   });
 
@@ -64,7 +63,6 @@ describe("seasonFraction", () => {
 describe("seasonTrackDescription", () => {
   const options = {
     now: at("2026-09-15"),
-    inSeason: true,
     language: "de",
     formatDate: (date: Date) => date.toISOString().slice(0, 10),
     formatTemperature: (value: number | null) => (value === null ? "—" : `${value} °C`),

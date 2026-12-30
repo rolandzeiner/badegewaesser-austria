@@ -1,9 +1,8 @@
 /**
  * Local mirror of the HA / Lovelace types this card actually uses.
  *
- * Replaces the `custom-card-helpers` dependency, which the portfolio dropped
- * in 2026-05: the package is effectively unmaintained and HA's bundled types
- * drift faster than its release cadence. Only the fields this card touches
+ * Kept by hand, since the `custom-card-helpers` package is effectively
+ * unmaintained and HA publishes no types. Only the fields this card touches
  * are declared; anything else is read with a cast at the call site.
  */
 

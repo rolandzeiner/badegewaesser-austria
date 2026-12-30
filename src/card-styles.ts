@@ -5,13 +5,14 @@ import { css } from "lit";
  *
  * Two-tier custom properties: HA Design System tokens on the outside (they
  * pierce the Shadow DOM, so themes apply automatically), domain-namespaced
- * tokens on the inside. Every namespaced token falls back to an HA token
- * rather than a bare value, so the card moves with the design system.
+ * tokens on the inside. Where HA has a matching token the namespaced one reads
+ * it, with a literal only as the fallback, so the card moves with the design
+ * system; the accent, track and scrim colours are the card's own.
  *
  * Watch for stray backticks inside this template. A backtick in a comment or
  * a class reference terminates the tagged template early, the rest parses as
  * JavaScript, the build still succeeds, and the card dies at module load.
- * CI greps for exactly that.
+ * Only the type-check in vp check reports it.
  */
 export const cardStyles = css`
   :host {
@@ -21,9 +22,8 @@ export const cardStyles = css`
 
     /* Brand accent. Deep lake teal rather than pool blue: Austrian bathing
        lakes read green-teal, and this hue also has to sit beside the success
-       green without being confusable with it. Validated, not eyeballed --
-       an earlier #0e7c6b was only delta-E 7.8 from --success-color in normal
-       vision, which is below the readable floor. #0a7ea4 measures 16.6. */
+       green without being confusable with it: it measures delta-E 16.6 from
+       --success-color in normal vision, where a greener teal fell below 8. */
     --bade-accent: #0a7ea4;
 
     /* Semantic states layered over HA's flat semantic colours, so a theme
@@ -68,7 +68,7 @@ export const cardStyles = css`
      ha-card's containing block, so ha-card's block-size: 100% resolves
      against this rule; without it the percentage computes to auto and the
      card paints over the card below. The two declarations only work as a
-     pair: ha-lovelace-card, references/gotchas.md.
+     pair.
      Gated on the layout HA sets on the card: "grid" in a sections view and
      its edit dialog, "panel" in a panel view. The add-card picker sets none
      and centres each preview in a tile as tall as the tallest one in its
@@ -157,9 +157,10 @@ export const cardStyles = css`
   }
 
   /* The shading: black from the right edge dissolving towards the left on
-     the same eased curve as the band, and a soft vignette at the corners. Both are atmosphere; the contrast the
-     text needs comes from the band below, not from these. On the photo's
-     view, not the header, so it never darkens the map. */
+     the same eased curve as the band, and a soft vignette at the corners.
+     Both are atmosphere; the contrast the text needs comes from the band
+     below, not from these. On the photo's view, not the header, so it never
+     darkens the map. */
   .hero-photo::before {
     content: "";
     position: absolute;
@@ -617,18 +618,7 @@ export const cardStyles = css`
     text-align: right;
   }
 
-  /* Right-aligned, and deliberately so after a detour.
-
-     An earlier version tried to anchor the reading exactly over the newest
-     sample's dot. Exact anchoring is not achievable here: the newest sample
-     is always near the end of the axis (the season closes 31 August), so a
-     centred label at that position overflows the card and gets clipped. The
-     proportional-spacer approximation that avoided clipping landed about
-     60px short — too close to read as alignment, too far to read as an
-     anchor, i.e. it just looked like a mistake. The right edge reads as
-     deliberate.
-
-     Inline text rather than a flex row, like .hero-temperature: the row's
+  /* Inline text rather than a flex row, like .hero-temperature: the row's
      baseline then comes from the digits, which the grid lines up with the
      name's last line. Sized like the tiles' values below it. */
   .reading {
@@ -906,8 +896,8 @@ export const cardStyles = css`
     }
   }
 
-  /* Windows High Contrast: keep the track readable when the theme colours
-     are replaced wholesale. */
+  /* Windows High Contrast drops the closure notice's fill; the border keeps
+     it visible. The track has its own rule in season-track.ts. */
   @media (forced-colors: active) {
     .closure {
       border: 1px solid CanvasText;
