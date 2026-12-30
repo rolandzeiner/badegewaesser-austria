@@ -154,6 +154,8 @@ config/
 # ───────────────────────────────────────────────────────────────────
 scripts/*
 !scripts/check_module_coverage.py
+!scripts/strip-css-comments.mjs
+!scripts/strip-css-comments.d.mts
 dev-push.sh
 dev/
 test/

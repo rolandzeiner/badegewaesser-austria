@@ -84,889 +84,569 @@ function R(e){return(t,n)=>typeof n==`object`?ar(e,t,n):((e,t,n)=>{let r=t.hasOw
 * Copyright 2017 Google LLC
 * SPDX-License-Identifier: BSD-3-Clause
 */
-rr(),or(),sr(),cr(),lr(),ur(),dr(),ei()}));ti(),tr();var ni=l`
-  :host {
-    /* No color-scheme here. Home Assistant sets it on the document from the
-       active theme and light-dark() below resolves against that; declaring
-       "light dark" would hand the choice to the OS setting instead. */
-
-    /* Brand accent. Deep lake teal rather than pool blue: Austrian bathing
-       lakes read green-teal, and this hue also has to sit beside the success
-       green without being confusable with it. Validated, not eyeballed --
-       an earlier #0e7c6b was only delta-E 7.8 from --success-color in normal
-       vision, which is below the readable floor. #0a7ea4 measures 16.6. */
-    --bade-accent: #0a7ea4;
-
-    /* Semantic states layered over HA's flat semantic colours, so a theme
-       author recolours the whole portfolio at once. */
-    --bade-ok: var(--success-color, #2e7d32);
-    --bade-warn: var(--warning-color, #f57c00);
-    --bade-alert: var(--error-color, #c62828);
-
-    /* A FILLED danger surface needs a fill + foreground pair, not the flat
-       semantic colour above. Measured on the live box: the flat
-       --error-color is #db4437, and white on it is 4.29:1 -- under the 4.5:1
-       WCAG 1.4.3 floor for normal text. Our own #c62828 fallback is 5.62:1,
-       so testing against the fallback said everything was fine while every
-       themed install shipped failing contrast.
-
-       HA's design system has a matched pair for exactly this. Light mode
-       resolves to red-50 #dc3146 (white -> 4.59:1) and dark to red-40
-       #b30532 (white -> 7.04:1), so the contrast becomes HA's problem to
-       keep correct rather than ours to re-measure per theme. */
-    --bade-alert-fill: var(--ha-color-fill-danger-loud-resting, #c62828);
-    --bade-on-alert: var(--ha-color-on-danger-loud, #fff);
-
-    /* The unsampled part of the season track. */
-    --bade-track: light-dark(#e4e9ea, #262b2d);
-
-    --bade-pad-x: var(--ha-space-4, 16px);
-    /* 12px, not 16: every section below adds its own gap, and at 16 the
-       card spent more height on air than on readings. */
-    --bade-pad-y: var(--ha-space-3, 12px);
-    --bade-section-gap: var(--ha-space-3, 12px);
-    --bade-gap: var(--ha-space-2, 8px);
-    --bade-radius-sm: var(--ha-border-radius-sm, 4px);
-    --bade-radius-md: var(--ha-border-radius-md, 8px);
-
-    display: block;
-  }
-
-  /* Fill the grid cell the dashboard gives us. A sections view puts a fixed
-     height on the cell wrapper whenever rows is numeric -- and the user
-     causes that by dragging the height handle, since a stored grid_options
-     overrides getGridOptions(). Because :host is display: block, it is
-     ha-card's containing block, so ha-card's block-size: 100% resolves
-     against this rule; without it the percentage computes to auto and the
-     card paints over the card below. The two declarations only work as a
-     pair: ha-lovelace-card, references/gotchas.md.
-     Gated on the layout HA sets on the card: "grid" in a sections view and
-     its edit dialog, "panel" in a panel view. The add-card picker sets none
-     and centres each preview in a tile as tall as the tallest one in its
-     row; an ungated 100% resolved against that tile and stretched the card. */
-  :host([layout="grid"]),
-  :host([layout="panel"]) {
-    block-size: 100%;
-  }
-
-  /* Takes the height :host took from the cell. In a cell shorter than the
-     content, the photo and banners keep their size and the body scrolls,
-     instead of the card spilling over its neighbour. */
-  :host([layout="grid"]) ha-card,
-  :host([layout="panel"]) ha-card {
-    block-size: 100%;
-  }
-
-  ha-card {
-    /* The card can sit in a 280px sidebar column or a full-width section, and
-       it must reflow to its own width rather than the viewport's. */
-    container-type: inline-size;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-
-  ha-card > * {
-    flex-shrink: 0;
-  }
-
-  .body {
-    padding: var(--bade-pad-y) var(--bade-pad-x);
-  }
-
-  /* min-block-size: 0 is what lets a flex child shrink below its content,
-     without which overflow-y never engages. */
-  ha-card > .body {
-    flex: 1 1 auto;
-    min-block-size: 0;
-    overflow-y: auto;
-  }
-
-  /* -- photo header ----------------------------------------------------- */
-
-  .hero {
-    --bade-scrim: rgb(0 0 0 / 0.55);
-    /* How far above the text the bottom band spends fading out. The dark
-       part stays exactly behind the text; this is only the dissolve above
-       it, on an eased curve so it has no visible top edge. A short straight
-       ramp (1.25rem) read as a hard band. */
-    --hero-fade: 3rem;
-    /* How long the photo and the map take to swap: HA's normal step rather
-       than its fast one, since each travels the card's full width. */
-    --hero-slide: var(--ha-animation-duration-normal, 250ms);
-
-    position: relative;
-    isolation: isolate;
-    /* Clips the sliding views at the card's sides, and only there: clip,
-       unlike hidden, leaves the other axis visible, and the credit's tooltip
-       may reach below the photo in a narrow card. */
-    overflow-x: clip;
-    color: #fff;
-  }
-
-  /* The photo's view: picture, shading and caption, which slide as one.
-     Positioned, so the caption and the shading stay on it as it moves. */
-  .hero-photo {
-    position: relative;
-    transition: translate var(--hero-slide) ease-in-out;
-  }
-
-  /* Every photo is built at 600x210 (20:7). The ratio is pinned here too, so
-     the card keeps its height while the image loads; the minimum height gives
-     the overlay room in a narrow column, where the sides are cropped instead. */
-  .hero-img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 20 / 7;
-    min-height: 8.5rem;
-    object-fit: cover;
-    background: var(--bade-track);
-  }
-
-  /* The shading: black from the right edge dissolving towards the left on
-     the same eased curve as the band, and a soft vignette at the corners. Both are atmosphere; the contrast the
-     text needs comes from the band below, not from these. On the photo's
-     view, not the header, so it never darkens the map. */
-  .hero-photo::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background:
-      linear-gradient(
-        to left,
-        rgb(0 0 0 / 0.7) 0%,
-        rgb(0 0 0 / 0.517) 14.25%,
-        rgb(0 0 0 / 0.379) 25.5%,
-        rgb(0 0 0 / 0.267) 35.25%,
-        rgb(0 0 0 / 0.195) 42.375%,
-        rgb(0 0 0 / 0.136) 48.75%,
-        rgb(0 0 0 / 0.088) 54.75%,
-        rgb(0 0 0 / 0.052) 60.15%,
-        rgb(0 0 0 / 0.029) 64.575%,
-        rgb(0 0 0 / 0.015) 68.25%,
-        rgb(0 0 0 / 0.006) 71.4%,
-        rgb(0 0 0 / 0.001) 73.65%,
-        transparent 75%
-      ),
-      radial-gradient(
-        ellipse 90% 115% at 38% 35%,
-        transparent 55%,
-        rgb(0 0 0 / 0.4) 100%
-      );
-  }
-
-  /* One row along the bottom: the name on the left and the temperature on
-     the right share a baseline, and the Bundesland and the sample date share
-     the one below it.
-
-     CONTRAST: the row sits on a band that is 55% black wherever there is
-     text, fading out only above it. Over pure white -- the brightest thing a
-     photo can put underneath -- that leaves rgb(115 115 115), relative
-     luminance 0.171, and white on it measures 4.7:1: over the 4.5:1 floor
-     for normal text, so it holds for the 12px lines as well as the large
-     figure. This is the floor, not a starting point: 50% fails the small
-     lines (3.9:1). */
-  .hero-caption {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title temperature"
-      "place sampled";
-    column-gap: var(--bade-pad-x);
-    align-items: last baseline;
-    padding: var(--hero-fade) var(--bade-pad-x) var(--ha-space-3, 12px);
-    /* Eased "scrim" stops (opacity falls fast, then trails off), which is
-       what makes a gradient dissolve instead of ending on a line. */
-    background: linear-gradient(
-      to top,
-      var(--bade-scrim) calc(100% - var(--hero-fade)),
-      rgb(0 0 0 / 0.406) calc(100% - var(--hero-fade) * 0.81),
-      rgb(0 0 0 / 0.298) calc(100% - var(--hero-fade) * 0.66),
-      rgb(0 0 0 / 0.21) calc(100% - var(--hero-fade) * 0.53),
-      rgb(0 0 0 / 0.153) calc(100% - var(--hero-fade) * 0.435),
-      rgb(0 0 0 / 0.107) calc(100% - var(--hero-fade) * 0.35),
-      rgb(0 0 0 / 0.069) calc(100% - var(--hero-fade) * 0.27),
-      rgb(0 0 0 / 0.041) calc(100% - var(--hero-fade) * 0.198),
-      rgb(0 0 0 / 0.023) calc(100% - var(--hero-fade) * 0.139),
-      rgb(0 0 0 / 0.012) calc(100% - var(--hero-fade) * 0.09),
-      rgb(0 0 0 / 0.004) calc(100% - var(--hero-fade) * 0.048),
-      rgb(0 0 0 / 0.001) calc(100% - var(--hero-fade) * 0.018),
-      transparent 100%
-    );
-  }
-
-  /* The name and its map pin, as one run of text. A plain block on purpose:
-     a line clamp (display: -webkit-box) has no baseline to offer the grid,
-     which then top-aligns the name and leaves it floating above the
-     temperature. The grid aligns this block's last line, and the pin keeps
-     that line's baseline where the text puts it (see .map-link). */
-  .hero-heading {
-    grid-area: title;
-    font-size: var(--ha-font-size-xl, 1.429rem);
-    font-weight: var(--ha-font-weight-bold, 600);
-    line-height: 1.2;
-    /* Also what keeps the pin off a line of its own: balancing spreads the
-       words over the lines, so the last one keeps a word beside the pin. */
-    text-wrap: balance;
-    /* A one-word name wider than the column (Naturbadesee at six columns)
-       would otherwise run under the temperature. HA sets the document's
-       lang to the UI language, so a German UI hyphenates the names by German
-       rules; break-word catches any other language, and a word the
-       hyphenator doesn't split. */
-    hyphens: auto;
-    overflow-wrap: break-word;
-  }
-
-  /* Inline, so the pin after it continues the same line. */
-  .hero-title,
-  .title {
-    display: inline;
-    margin: 0;
-    font: inherit;
-  }
-
-  .hero-place {
-    grid-area: place;
-    margin: 2px 0 0;
-    font-size: var(--ha-font-size-s, 0.857rem);
-  }
-
-  /* Inline text rather than a flex row: the row's baseline then comes from
-     the figures. As flex items, the raised unit supplied the baseline and
-     the name lined up with the degree sign instead of the digits. */
-  .hero-temperature {
-    grid-area: temperature;
-    justify-self: end;
-    margin: 0;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  /* The one loud element, in light weight. Proportional figures: tabular
-     ones give every digit the width of a 0, which makes "21,5" look loose at
-     this size (dataviz: tabular only where numbers stack in a column). */
-  .hero-value {
-    font-size: var(--ha-font-size-5xl, 2.857rem);
-    font-weight: var(--ha-font-weight-light, 300);
-    letter-spacing: -0.02em;
-  }
-
-  /* What the figure is, standing on the digits' baseline. As an inline
-     flex box its baseline is its bottom edge, and the thermometer glyph
-     stops 2 of MDI's 24 units above that edge, so it moves down by as much.
-     No colour: warmer water is not good or bad news in itself. */
-  .hero-icon {
-    --bade-hero-icon: 1.75rem;
-    --mdc-icon-size: var(--bade-hero-icon);
-    display: inline-flex;
-    translate: 0 calc(var(--bade-hero-icon) * 2 / 24);
-    margin-right: 4px;
-  }
-
-  .hero-unit {
-    margin-left: 3px;
-    font-size: var(--ha-font-size-l, 1.143rem);
-    vertical-align: top;
-  }
-
-  .hero-sampled {
-    grid-area: sampled;
-    justify-self: end;
-    margin: 2px 0 0;
-    font-size: var(--ha-font-size-s, 0.857rem);
-    white-space: nowrap;
-  }
-
-  /* The date lives on the photo; the body keeps a copy for narrow cards. */
-  .reading-block.hero-fallback {
-    display: none;
-  }
-
-  /* -- photo credit ----------------------------------------------------- */
-
-  .photo-info {
-    position: absolute;
-    top: var(--bade-gap);
-    right: var(--bade-gap);
-    z-index: 3;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    max-width: calc(100% - 2 * var(--bade-gap));
-  }
-
-  /* The map button takes the corner; the credit moves one disc to its left.
-     The tooltip keeps its right edge under the credit's button. */
-  .has-map .photo-info {
-    right: calc(2 * var(--bade-gap) + 32px);
-    max-width: calc(100% - 3 * var(--bade-gap) - 32px);
-  }
-
-  .photo-info[hidden] {
-    display: none;
-  }
-
-  /* 32px: over the 24px WCAG 2.5.8 minimum, and about a fingertip. The
-     disc is its own backdrop, since the corner may be bright sky: at 55%
-     black, over pure white, the white icon measures 4.7:1, above the 3:1
-     WCAG 1.4.11 asks of a control. The map button is the same disc, and
-     over the map it measures the same, since the disc is its backdrop
-     there too. */
-  .photo-info-button,
-  .map-toggle {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: rgb(0 0 0 / 0.55);
-    color: #fff;
-    cursor: pointer;
-    --mdc-icon-size: 22px;
-  }
-
-  .photo-info-button:hover,
-  .map-toggle:hover {
-    background: rgb(0 0 0 / 0.8);
-  }
-
-  /* The body's teal ring would disappear against the dark corner. */
-  .photo-info-button:focus-visible,
-  .map-toggle:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 0;
-  }
-
-  /* Same look as the season-track tooltip. Not pointer-events: none, unlike
-     that one: WCAG 1.4.13 asks that the pointer can move onto the tooltip
-     without it closing, and the wrapper's hover covers both. */
-  .photo-tip {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    max-width: 18rem;
-    margin-top: 4px;
-    padding: 6px 10px;
-    border-radius: var(--bade-radius-sm);
-    background: var(--ha-card-background, var(--card-background-color, #fff));
-    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
-    box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.25));
-    color: var(--primary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    line-height: 1.4;
-  }
-
-  .photo-tip[hidden] {
-    display: none;
-  }
-
-  .photo-tip-source {
-    color: var(--secondary-text-color);
-  }
-
-  /* -- map view --------------------------------------------------------- */
-
-  /* Top-right: the map card keeps its own zoom and reset buttons down the
-     top-left edge, where this would cover the zoom-in button. */
-  .map-toggle {
-    position: absolute;
-    top: var(--bade-gap);
-    right: var(--bade-gap);
-    z-index: 3;
-  }
-
-  /* Exactly the photo's box, so nothing below moves when the map opens.
-     The map card's styles are out of reach inside its shadow root, so its
-     card chrome is switched off from here through the variables it reads:
-     no corners, border or shadow of its own inside this card. Its text is
-     set back to the theme's, which the header's white would override. The
-     track colour shows until the map has drawn. */
-  .hero-map {
-    --ha-card-border-radius: 0;
-    --ha-card-border-width: 0;
-    --ha-card-box-shadow: none;
-
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: var(--bade-track);
-    color: var(--primary-text-color);
-    translate: 100% 0;
-    visibility: hidden;
-    /* Hidden only once it has slid out; see the photo's twin below. */
-    transition:
-      translate var(--hero-slide) ease-in-out,
-      visibility 0s var(--hero-slide);
-  }
-
-  .hero-map-card {
-    position: absolute;
-    inset: 0;
-    display: block;
-  }
-
-  /* The swap. The map comes in from the side its button is on and pushes
-     the photo out the other. Each view becomes visible as it starts to
-     move in and hidden once it is out, so the one off screen is never
-     painted. The reduced-motion block at the end makes both instant. */
-  .hero.is-map .hero-photo {
-    translate: -100% 0;
-    visibility: hidden;
-    transition:
-      translate var(--hero-slide) ease-in-out,
-      visibility 0s var(--hero-slide);
-  }
-
-  .hero.is-map .hero-map {
-    translate: 0;
-    visibility: visible;
-    transition: translate var(--hero-slide) ease-in-out;
-  }
-
-  /* The body opens with whatever the photo header did not take. */
-  .body > :first-child {
-    margin-top: 0;
-  }
-
-  /* -- heading ---------------------------------------------------------- */
-
-  /* Without a photo, the caption's layout in the body's colours: the name and
-     the temperature on one row, the Bundesland and the sample date on the
-     next, each pair on a shared baseline. */
-  .header {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title temperature"
-      "meta meta";
-    column-gap: var(--bade-pad-x);
-    align-items: last baseline;
-  }
-
-  /* Across both columns, so the date never widens the temperature's column
-     and narrows the name's. On a card too narrow for both, the date wraps
-     under the Bundesland and stays on the right. */
-  .header .meta {
-    grid-area: meta;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--bade-pad-x);
-  }
-
-  .header .sampled {
-    margin-inline-start: auto;
-    white-space: nowrap;
-  }
-
-  /* The same run of name and pin as .hero-heading, and balanced for the
-     same reason. */
-  .heading {
-    grid-area: title;
-    font-size: var(--ha-font-size-l, 1.143rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-    line-height: var(--ha-line-height-condensed, 1.2);
-    color: var(--primary-text-color);
-    text-wrap: balance;
-    /* Same break rules as .hero-heading. */
-    hyphens: auto;
-    overflow-wrap: break-word;
-  }
-
-  /* The "no current data" notice under the name: ha-alert is inline by
-     default, so without this it would sit flush against the heading. */
-  .unreachable {
-    display: block;
-  }
-  .heading + .unreachable {
-    margin-block-start: var(--ha-space-3, 12px);
-  }
-
-  /* -- map link --------------------------------------------------------- */
-
-  /* 32px, like the photo credit's button: over the 24px WCAG 2.5.8 minimum,
-     and about a fingertip. The negative block margins give the line back
-     what the box takes beyond one line of text (1.2em), so the name's last
-     line keeps its height and its baseline, which is what the temperature
-     aligns to. The box's own padding makes the gap to the last word; the
-     2px before it keeps the focus ring off that word, and the padding after
-     the icon is handed back, so a short name on a narrow card does not wrap
-     for the sake of empty space. */
-  .map-link {
-    --mdc-icon-size: 1.1em;
-    display: inline-grid;
-    place-items: center;
-    inline-size: 32px;
-    block-size: 32px;
-    margin-block: calc((1.2em - 32px) / 2);
-    margin-inline: 2px calc((1.1em - 32px) / 2);
-    vertical-align: middle;
-    /* Middle is half the x-height, which left the pin's head level with
-       the lowercase letters and its point well below the line. Raised to
-       sit on the capitals, the point just under the baseline. A transform,
-       so the line itself does not move. */
-    translate: 0 -0.12em;
-    border-radius: 50%;
-    color: var(--secondary-text-color);
-    text-decoration: none;
-  }
-
-  .map-link:hover {
-    color: var(--primary-text-color);
-    background: color-mix(in srgb, currentColor 12%, transparent);
-  }
-
-  /* Inside the target rather than around it: the ring then marks exactly
-     what a tap hits, and stays clear of the name. */
-  .map-link:focus-visible {
-    outline-offset: -2px;
-  }
-
-  /* On the photo the pin is white on the band: 4.7:1 over pure white, above
-     the 3:1 WCAG 1.4.11 asks of an icon. Hover darkens rather than tints, as
-     on the credit button, so the contrast only goes up. */
-  .hero .map-link {
-    color: inherit;
-  }
-
-  .hero .map-link:hover {
-    background: rgb(0 0 0 / 0.3);
-  }
-
-  /* The body's teal ring would disappear against the band. */
-  .hero .map-link:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: -2px;
-  }
-
-  .place {
-    margin: 2px 0 0;
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--secondary-text-color);
-  }
-
-  /* -- closure banner --------------------------------------------------- */
-
-  .closure {
-    display: flex;
-    align-items: center;
-    gap: var(--bade-gap);
-    padding: var(--ha-space-3, 12px) var(--bade-pad-x);
-    background: var(--bade-alert-fill);
-    color: var(--bade-on-alert);
-    font-size: var(--ha-font-size-m, 1rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-  }
-
-  .closure ha-icon {
-    flex: 0 0 auto;
-  }
-
-  .closure-reason {
-    font-weight: var(--ha-font-weight-normal, 400);
-    opacity: 0.92;
-  }
-
-  /* -- season track ----------------------------------------------------- */
-
-  .season {
-    margin-top: var(--bade-section-gap);
-  }
-
-  /* The photo's date fallback, on the right like the date it stands in for. */
-  .reading-block {
-    text-align: right;
-  }
-
-  /* Right-aligned, and deliberately so after a detour.
-
-     An earlier version tried to anchor the reading exactly over the newest
-     sample's dot. Exact anchoring is not achievable here: the newest sample
-     is always near the end of the axis (the season closes 31 August), so a
-     centred label at that position overflows the card and gets clipped. The
-     proportional-spacer approximation that avoided clipping landed about
-     60px short — too close to read as alignment, too far to read as an
-     anchor, i.e. it just looked like a mistake. The right edge reads as
-     deliberate.
-
-     Inline text rather than a flex row, like .hero-temperature: the row's
-     baseline then comes from the digits, which the grid lines up with the
-     name's last line. Sized like the tiles' values below it. */
-  .reading {
-    grid-area: temperature;
-    justify-self: end;
-    margin: 0;
-    font-size: var(--ha-font-size-xl, 1.429rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-    line-height: 1.2;
-    white-space: nowrap;
-  }
-
-  /* The same thermometer on the same baseline as on the photo: an inline
-     flex box's baseline is its bottom edge, and the glyph stops 2 of MDI's
-     24 units above it. Sized and inked like the tiles' icons. */
-  .reading-icon {
-    --mdc-icon-size: 0.9em;
-    display: inline-flex;
-    translate: 0 calc(0.9em * 2 / 24);
-    margin-inline-end: 4px;
-    color: var(--secondary-text-color);
-  }
-
-  .sampled {
-    margin: 2px 0 0;
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--secondary-text-color);
-  }
-
-  .season-status {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: var(--ha-space-1, 4px);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    color: var(--secondary-text-color);
-  }
-
-  /* -- readings --------------------------------------------------------- */
-
-  /* Two by two at every width, and still no boxes: four readings in four
-     identical rounded tiles is the generic default and reads as a template.
-     Whitespace and the type scale carry the grid. */
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--bade-section-gap) var(--ha-space-4, 16px);
-    margin: var(--bade-section-gap) 0 0;
-  }
-
-  .tile {
-    min-width: 0;
-  }
-
-  /* The label is the detail, the value the point: small and quiet above, so
-     the eye lands on the number. */
-  /* Wraps only as a last resort, so the quality stars can never run into
-     the next column. */
-  .tile dt {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 4px;
-    color: var(--secondary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-  }
-
-  .tile dd {
-    margin: 0;
-  }
-
-  /* Hovering or tapping a measurement puts its season on the track; the
-     tile's label lights up to say which reading the track now shows. */
-  .tile.is-trackable {
-    cursor: pointer;
-  }
-
-  .tile.is-tracked dt {
-    color: var(--primary-text-color);
-  }
-
-  /* Proportional figures: these are standalone values, not a column of
-     numbers that has to line up. */
-  /* A gap rather than margins between value and unit: where a narrow tile
-     wraps the unit to a second line, a gap vanishes at the break and the
-     unit starts flush left, where a margin would leave it indented. */
-  .tile-value {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    column-gap: 4px;
-    margin-top: 2px;
-    color: var(--primary-text-color);
-    font-size: var(--ha-font-size-xl, 1.429rem);
-    font-weight: var(--ha-font-weight-medium, 500);
-    line-height: 1.2;
-  }
-
-  /* What the reading is, in front of its value. Twice the gap the unit
-     gets: the icon labels the number, the unit belongs to it. The glyphs
-     fill most of their box, so 4px left the bacteria touching the digits. */
-  .tile-icon {
-    --mdc-icon-size: 0.9em;
-    align-self: center;
-    margin-inline-end: 4px;
-    color: var(--secondary-text-color);
-  }
-
-  /* Unit and trend, kept together. Unit-sized, so the arrow reads with the
-     unit instead of competing with the figure; its baseline is the unit's,
-     which lines up with the figure's. The arrow is centred on the unit's
-     line, where it sits on the lowercase letters rather than above them. */
-  .tile-tail {
-    display: inline-flex;
-    align-items: center;
-    column-gap: 5px;
-    font-size: var(--ha-font-size-s, 0.857rem);
-    white-space: nowrap;
-  }
-
-  .tile-trend {
-    --mdc-icon-size: 1.2em;
-    display: inline-flex;
-    color: var(--secondary-text-color);
-  }
-
-  .tile-value .unit {
-    margin-left: 0;
-  }
-
-  .tile-detail {
-    margin-top: 2px;
-    color: var(--secondary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-  }
-
-  .unit {
-    color: var(--secondary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    font-weight: var(--ha-font-weight-normal, 400);
-    margin-left: 4px;
-  }
-
-  /* The EU symbol (Decision 2011/321/EU) after the tile's label: stars, or a
-     dash for poor. Status colour on the symbol only; the class in words
-     below stays in text ink. Smaller in a narrow card, where the tile is
-     126px and "Wasserqualität" alone takes about 91 of them. */
-  .quality-symbol {
-    --mdc-icon-size: 1.1em;
-    display: inline-flex;
-  }
-
-  .quality-symbol.is-excellent,
-  .quality-symbol.is-good {
-    color: var(--bade-ok);
-  }
-
-  .quality-symbol.is-sufficient {
-    color: var(--bade-warn);
-  }
-
-  .quality-symbol.is-poor {
-    color: var(--bade-alert);
-  }
-
-  /* -- attribution ------------------------------------------------------ */
-
-  .attribution {
-    margin: var(--bade-section-gap) 0 0;
-    padding-top: var(--ha-space-2, 8px);
-    border-top: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
-    font-size: var(--ha-font-size-xs, 0.786rem);
-    line-height: var(--ha-line-height-condensed, 1.2);
-    color: var(--secondary-text-color);
-  }
-
-  /* -- banners ---------------------------------------------------------- */
-
-  .version-banner {
-    display: flex;
-    align-items: center;
-    gap: var(--bade-gap);
-    padding: var(--ha-space-2, 8px) var(--bade-pad-x);
-    background: color-mix(in srgb, var(--bade-warn) 16%, transparent);
-    color: var(--primary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-  }
-
-  .version-banner button {
-    margin-left: auto;
-    font: inherit;
-    color: var(--primary-text-color);
-    background: transparent;
-    border: 1px solid currentColor;
-    border-radius: var(--bade-radius-sm);
-    padding: 4px 10px;
-    cursor: pointer;
-    /* WCAG 2.5.8: the minimum target is 24px, and this one clears it. */
-    min-height: 24px;
-  }
-
-  /* The table-view twin of the season track: every plotted value is also
-     reachable as text, so a tooltip is never the only way to read one. Not
-     display:none -- that would hide it from screen readers too. */
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--bade-accent);
-    outline-offset: 2px;
-  }
-
-  /* -- narrow columns --------------------------------------------------- */
-
-  /* A sidebar column: a smaller figure, and the date moves off the photo to
-     the body, where there is room for it. */
-  @container (max-width: 360px) {
-    .tile-value,
-    .reading {
-      font-size: var(--ha-font-size-l, 1.143rem);
-    }
-    .quality-symbol {
-      --mdc-icon-size: 0.85em;
-    }
-    .hero-value {
-      font-size: var(--ha-font-size-3xl, 2rem);
-    }
-    .hero-icon {
-      --bade-hero-icon: 1.25rem;
-    }
-    .hero-heading {
-      font-size: var(--ha-font-size-l, 1.143rem);
-    }
-    .hero-sampled {
-      display: none;
-    }
-    .reading-block.hero-fallback {
-      display: block;
-    }
-  }
-
-  /* WCAG 2.3.3. HA's own theme already collapses its animation-duration
-     tokens under this query, but the card must not rely on the theme doing
-     it -- a custom theme may not. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      transition: none !important;
-      animation: none !important;
-    }
-  }
-
-  /* Windows High Contrast: keep the track readable when the theme colours
-     are replaced wholesale. */
-  @media (forced-colors: active) {
-    .closure {
-      border: 1px solid CanvasText;
-    }
-  }
-`;function ri(e){let t={type:e.type??``};for(let[n,r]of Object.entries(e))oi(r)||(t[n]=r);for(let[e,n]of Object.entries(ai))e in t||(t[e]=n);return t}function ii(e){let t=ai,n={};for(let[r,i]of Object.entries(e))oi(i)||r in t&&t[r]===i||(n[r]=i);let{type:r,...i}=n;return{type:r,...i}}function B(e,t){if(t){if(t.device)return t.device;if(t.entity)return e?.entities?.[t.entity]?.device_id}}var ai,oi,si=t((()=>{ai={show_photo:!0,show_map:!0,show_season_track:!0,show_readings:!0,show_attribution:!0},oi=e=>e==null||e===``}));si();var ci=`0.3.1`,li=`badegewaesser-austria-card`,ui,di,ea,ta,na,ra,ia=t((()=>{ui={no_samples:`Noch keine Proben in dieser Saison`,unreachable:`Keine aktuellen Daten von der AGES`,unreachable_detail:`Verschwindet das nicht von selbst, findest du den Grund unter Einstellungen → Reparaturen.`,closed:`Baden verboten`,sampled_on:`Probe vom {date}`,not_measured:`nicht gemessen`,season_axis_label:`Proben der Saison {year}`,water_quality:`Wasserqualität`,e_coli:`E. coli`,enterococci:`Enterokokken`,secchi_depth:`Sichttiefe`,water_temperature:`Wassertemperatur`,rating_year:`Bewertung {year}`,no_rating:`noch nicht bewertet`,below_limit:`unter der Nachweisgrenze`,attribution:`Datenquelle: AGES · CC BY 3.0 AT`,tile_trend_up:`Gestiegen seit der Probe davor`,tile_trend_down:`Gesunken seit der Probe davor`,tile_trend_steady:`Etwa gleich wie bei der Probe davor`,photo_alt:`Badestelle {name}`,photo_credit:`Fotonachweis`,photo_source:`Quelle: AGES Badegewässer-Monitoring`,map_link:`{name} auf der Karte zeigen`,show_map:`Karte zeigen`,show_photo:`Foto zeigen`},di={excellent:`Ausgezeichnet`,good:`Gut`,sufficient:`Ausreichend`,poor:`Mangelhaft`},ea={entity_missing:`Die Entität {entity} gibt es nicht mehr. Wähle im Karteneditor eine andere aus.`,not_this_integration:`{entity} gehört nicht zu Badegewässer Austria. Wähle eine Entität dieser Integration.`,no_device:`Wähle im Karteneditor ein Badegewässer aus.`,device_missing:`Dieses Badegewässer gibt es nicht mehr. Wähle im Karteneditor ein anderes aus.`},ta={mismatch:`Diese Karte ist veraltet ({card} statt {integration}).`,reload:`Neu laden`},na={device:`Badegewässer`,device_helper:`Welchen See oder Fluss die Karte zeigen soll.`,name:`Titel`,name_helper:`Leer lassen, um den Namen des Badegewässers zu verwenden.`,show_photo:`Foto zeigen`,show_photo_helper:`Ein Bild der Badestelle, sofern es eines gibt.`,show_map:`Karte anbieten`,show_map_helper:`Eine Schaltfläche auf dem Foto wechselt zur Karte der Badestelle und zurück. Ab Home Assistant 2026.9.`,show_season_track:`Saisonverlauf zeigen`,show_season_track_helper:`Die Proben der Saison als Zeitachse.`,show_readings:`Messwerte zeigen`,show_readings_helper:`Wasserqualität, E. coli, Enterokokken und Sichttiefe.`,show_attribution:`Datenquelle zeigen`,show_attribution_helper:`Die Quellenangabe der AGES unter den Messwerten. Die Entitäten tragen sie so oder so.`},ra={card:ui,quality:di,error:ea,version:ta,editor:na}})),aa,oa,sa,ca,la,ua,da=t((()=>{aa={no_samples:`No samples yet this season`,unreachable:`No current data from AGES`,unreachable_detail:`If this doesn't clear on its own, Settings → Repairs explains why.`,closed:`Swimming prohibited`,sampled_on:`Sampled {date}`,not_measured:`not measured`,season_axis_label:`Samples from the {year} season`,water_quality:`Water quality`,e_coli:`E. coli`,enterococci:`Enterococci`,secchi_depth:`Secchi depth`,water_temperature:`Water temperature`,rating_year:`{year} rating`,no_rating:`not yet rated`,below_limit:`below the detection limit`,attribution:`Data source: AGES · CC BY 3.0 AT`,tile_trend_up:`Up since the sample before`,tile_trend_down:`Down since the sample before`,tile_trend_steady:`About the same as the sample before`,photo_alt:`Bathing spot at {name}`,photo_credit:`Photo credit`,photo_source:`Source: AGES bathing-water monitoring`,map_link:`Show {name} on the map`,show_map:`Show map`,show_photo:`Show photo`},oa={excellent:`Excellent`,good:`Good`,sufficient:`Sufficient`,poor:`Poor`},sa={entity_missing:`The entity {entity} no longer exists. Pick another one in the card editor.`,not_this_integration:`{entity} isn't part of Badegewässer Austria. Pick an entity from this integration.`,no_device:`Pick a bathing water in the card editor.`,device_missing:`That bathing water no longer exists. Pick another one in the card editor.`},ca={mismatch:`This card is out of date ({card} instead of {integration}).`,reload:`Reload`},la={device:`Bathing water`,device_helper:`Which lake or river the card should show.`,name:`Title`,name_helper:`Leave empty to use the bathing water's own name.`,show_photo:`Show the photo`,show_photo_helper:`A picture of the bathing spot, where there is one.`,show_map:`Offer the map`,show_map_helper:`A button on the photo switches to a map of the bathing spot and back. Needs Home Assistant 2026.9 or newer.`,show_season_track:`Show the season track`,show_season_track_helper:`This season's samples on a time axis.`,show_readings:`Show the readings`,show_readings_helper:`Water quality, E. coli, enterococci and Secchi depth.`,show_attribution:`Show the data source`,show_attribution_helper:`The AGES credit under the readings. The entities carry it either way.`},ua={card:aa,quality:oa,error:sa,version:ca,editor:la}}));function V(e,t,n={}){let r=(t??H).toLowerCase().split(`-`)[0]??H,[i,a]=e.split(`.`),o=eo[r]??eo[H],s=eo[H],c=e=>i&&a?e?.[i]?.[a]:void 0,l=c(o)??c(s)??e;return Object.entries(n).reduce((e,[t,n])=>e.replaceAll(`{${t}}`,String(n)),l)}var eo,H,to=t((()=>{ia(),da(),eo={de:ra,en:ua},H=`en`}));tr(),to();var no={month:5,day:15},ro={month:8,day:31},io=10,ao=24,oo=44,so=36,co=240,lo=14,uo=3,es=48,ts=4,ns=6,rs=12,is=[5,6,7,8],as=e=>{let t=Date.UTC(e.getUTCFullYear(),0,1),n=Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate());return Math.round((n-t)/864e5)};function os(e){let t=e.getUTCFullYear(),n=as(new Date(Date.UTC(t,no.month-1,no.day))),r=as(new Date(Date.UTC(t,ro.month-1,ro.day)))-n;return r<=0?0:Math.min(1,Math.max(0,(as(e)-n)/r))}var ss=e=>{let t=/* @__PURE__ */ new Date(`${e}T00:00:00Z`);return Number.isNaN(t.getTime())?null:t};function cs(e,t){let n=Array.from({length:uo},()=>-1/0);return e.map(e=>{if(e.value===null)return null;let r=n.findIndex(n=>e.fraction-n>=t);return r<0?null:(n[r]=e.fraction,r)})}var U=e=>`${(e*100).toFixed(3)}%`;function ls(e){let{samples:t,formatDate:n,formatTemperature:r,language:i}=e,a=us(e);return t.length===0?V(`card.no_samples`,i):t.map(e=>{let t=ss(e.date);return`${t?n(t):e.date}: ${r(a(e),e)}`}).join(`, `)}function us(e){let t=e.read??(e=>e.water_temperature);return e=>t(e)??null}function ds(e){let{samples:t,now:n,language:r,formatDate:i,formatTemperature:a,formatLabel:o,hovered:s,onHover:c,axisWidth:l}=e,u=us(e),d=os(n),f=t.map(e=>({sample:e,date:ss(e.date)})).filter(e=>e.date!==null).map(e=>{let t=os(e.date);return{...e,fraction:t,cx:U(t)}}),p=cs(f.map(e=>({fraction:e.fraction,value:u(e.sample)})),so/(l&&l>0?l:co)),m=Math.max(0,...p.map(e=>e??0))*lo,h=ao+m,g=f.length-1,_=s==null?void 0:f[s],v=f.at(-1)?.date.getUTCFullYear()??n.getUTCFullYear(),y=e=>new Intl.DateTimeFormat(r??`en`,{month:`short`,timeZone:`UTC`}).format(new Date(Date.UTC(v,e-1,15)));return j`
+rr(),or(),sr(),cr(),lr(),ur(),dr(),ei()}));ti(),tr();var ni=l`:host {
+--bade-accent: #0a7ea4;
+--bade-ok: var(--success-color, #2e7d32);
+--bade-warn: var(--warning-color, #f57c00);
+--bade-alert: var(--error-color, #c62828);
+--bade-alert-fill: var(--ha-color-fill-danger-loud-resting, #c62828);
+--bade-on-alert: var(--ha-color-on-danger-loud, #fff);
+--bade-track: light-dark(#e4e9ea, #262b2d);
+--bade-pad-x: var(--ha-space-4, 16px);
+--bade-pad-y: var(--ha-space-3, 12px);
+--bade-section-gap: var(--ha-space-3, 12px);
+--bade-gap: var(--ha-space-2, 8px);
+--bade-radius-sm: var(--ha-border-radius-sm, 4px);
+--bade-radius-md: var(--ha-border-radius-md, 8px);
+display: block;
+}
+:host([layout="grid"]),
+:host([layout="panel"]) {
+block-size: 100%;
+}
+:host([layout="grid"]) ha-card,
+:host([layout="panel"]) ha-card {
+block-size: 100%;
+}
+ha-card {
+container-type: inline-size;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+}
+ha-card > * {
+flex-shrink: 0;
+}
+.body {
+padding: var(--bade-pad-y) var(--bade-pad-x);
+}
+ha-card > .body {
+flex: 1 1 auto;
+min-block-size: 0;
+overflow-y: auto;
+}
+.hero {
+--bade-scrim: rgb(0 0 0 / 0.55);
+--hero-fade: 3rem;
+--hero-slide: var(--ha-animation-duration-normal, 250ms);
+position: relative;
+isolation: isolate;
+overflow-x: clip;
+color: #fff;
+}
+.hero-photo {
+position: relative;
+transition: translate var(--hero-slide) ease-in-out;
+}
+.hero-img {
+display: block;
+width: 100%;
+height: auto;
+aspect-ratio: 20 / 7;
+min-height: 8.5rem;
+object-fit: cover;
+background: var(--bade-track);
+}
+.hero-photo::before {
+content: "";
+position: absolute;
+inset: 0;
+pointer-events: none;
+background:
+linear-gradient(
+to left,
+rgb(0 0 0 / 0.7) 0%,
+rgb(0 0 0 / 0.517) 14.25%,
+rgb(0 0 0 / 0.379) 25.5%,
+rgb(0 0 0 / 0.267) 35.25%,
+rgb(0 0 0 / 0.195) 42.375%,
+rgb(0 0 0 / 0.136) 48.75%,
+rgb(0 0 0 / 0.088) 54.75%,
+rgb(0 0 0 / 0.052) 60.15%,
+rgb(0 0 0 / 0.029) 64.575%,
+rgb(0 0 0 / 0.015) 68.25%,
+rgb(0 0 0 / 0.006) 71.4%,
+rgb(0 0 0 / 0.001) 73.65%,
+transparent 75%
+),
+radial-gradient(
+ellipse 90% 115% at 38% 35%,
+transparent 55%,
+rgb(0 0 0 / 0.4) 100%
+);
+}
+.hero-caption {
+position: absolute;
+inset-inline: 0;
+bottom: 0;
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+grid-template-areas:
+"title temperature"
+"place sampled";
+column-gap: var(--bade-pad-x);
+align-items: last baseline;
+padding: var(--hero-fade) var(--bade-pad-x) var(--ha-space-3, 12px);
+background: linear-gradient(
+to top,
+var(--bade-scrim) calc(100% - var(--hero-fade)),
+rgb(0 0 0 / 0.406) calc(100% - var(--hero-fade) * 0.81),
+rgb(0 0 0 / 0.298) calc(100% - var(--hero-fade) * 0.66),
+rgb(0 0 0 / 0.21) calc(100% - var(--hero-fade) * 0.53),
+rgb(0 0 0 / 0.153) calc(100% - var(--hero-fade) * 0.435),
+rgb(0 0 0 / 0.107) calc(100% - var(--hero-fade) * 0.35),
+rgb(0 0 0 / 0.069) calc(100% - var(--hero-fade) * 0.27),
+rgb(0 0 0 / 0.041) calc(100% - var(--hero-fade) * 0.198),
+rgb(0 0 0 / 0.023) calc(100% - var(--hero-fade) * 0.139),
+rgb(0 0 0 / 0.012) calc(100% - var(--hero-fade) * 0.09),
+rgb(0 0 0 / 0.004) calc(100% - var(--hero-fade) * 0.048),
+rgb(0 0 0 / 0.001) calc(100% - var(--hero-fade) * 0.018),
+transparent 100%
+);
+}
+.hero-heading {
+grid-area: title;
+font-size: var(--ha-font-size-xl, 1.429rem);
+font-weight: var(--ha-font-weight-bold, 600);
+line-height: 1.2;
+text-wrap: balance;
+hyphens: auto;
+overflow-wrap: break-word;
+}
+.hero-title,
+.title {
+display: inline;
+margin: 0;
+font: inherit;
+}
+.hero-place {
+grid-area: place;
+margin: 2px 0 0;
+font-size: var(--ha-font-size-s, 0.857rem);
+}
+.hero-temperature {
+grid-area: temperature;
+justify-self: end;
+margin: 0;
+line-height: 1;
+white-space: nowrap;
+}
+.hero-value {
+font-size: var(--ha-font-size-5xl, 2.857rem);
+font-weight: var(--ha-font-weight-light, 300);
+letter-spacing: -0.02em;
+}
+.hero-icon {
+--bade-hero-icon: 1.75rem;
+--mdc-icon-size: var(--bade-hero-icon);
+display: inline-flex;
+translate: 0 calc(var(--bade-hero-icon) * 2 / 24);
+margin-right: 4px;
+}
+.hero-unit {
+margin-left: 3px;
+font-size: var(--ha-font-size-l, 1.143rem);
+vertical-align: top;
+}
+.hero-sampled {
+grid-area: sampled;
+justify-self: end;
+margin: 2px 0 0;
+font-size: var(--ha-font-size-s, 0.857rem);
+white-space: nowrap;
+}
+.reading-block.hero-fallback {
+display: none;
+}
+.photo-info {
+position: absolute;
+top: var(--bade-gap);
+right: var(--bade-gap);
+z-index: 3;
+display: flex;
+flex-direction: column;
+align-items: flex-end;
+max-width: calc(100% - 2 * var(--bade-gap));
+}
+.has-map .photo-info {
+right: calc(2 * var(--bade-gap) + 32px);
+max-width: calc(100% - 3 * var(--bade-gap) - 32px);
+}
+.photo-info[hidden] {
+display: none;
+}
+.photo-info-button,
+.map-toggle {
+display: grid;
+place-items: center;
+width: 32px;
+height: 32px;
+padding: 0;
+border: 0;
+border-radius: 50%;
+background: rgb(0 0 0 / 0.55);
+color: #fff;
+cursor: pointer;
+--mdc-icon-size: 22px;
+}
+.photo-info-button:hover,
+.map-toggle:hover {
+background: rgb(0 0 0 / 0.8);
+}
+.photo-info-button:focus-visible,
+.map-toggle:focus-visible {
+outline: 2px solid #fff;
+outline-offset: 0;
+}
+.photo-tip {
+display: flex;
+flex-direction: column;
+gap: 2px;
+max-width: 18rem;
+margin-top: 4px;
+padding: 6px 10px;
+border-radius: var(--bade-radius-sm);
+background: var(--ha-card-background, var(--card-background-color, #fff));
+border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.25));
+color: var(--primary-text-color);
+font-size: var(--ha-font-size-s, 0.857rem);
+line-height: 1.4;
+}
+.photo-tip[hidden] {
+display: none;
+}
+.photo-tip-source {
+color: var(--secondary-text-color);
+}
+.map-toggle {
+position: absolute;
+top: var(--bade-gap);
+right: var(--bade-gap);
+z-index: 3;
+}
+.hero-map {
+--ha-card-border-radius: 0;
+--ha-card-border-width: 0;
+--ha-card-box-shadow: none;
+position: absolute;
+inset: 0;
+z-index: 1;
+background: var(--bade-track);
+color: var(--primary-text-color);
+translate: 100% 0;
+visibility: hidden;
+transition:
+translate var(--hero-slide) ease-in-out,
+visibility 0s var(--hero-slide);
+}
+.hero-map-card {
+position: absolute;
+inset: 0;
+display: block;
+}
+.hero.is-map .hero-photo {
+translate: -100% 0;
+visibility: hidden;
+transition:
+translate var(--hero-slide) ease-in-out,
+visibility 0s var(--hero-slide);
+}
+.hero.is-map .hero-map {
+translate: 0;
+visibility: visible;
+transition: translate var(--hero-slide) ease-in-out;
+}
+.body > :first-child {
+margin-top: 0;
+}
+.header {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto;
+grid-template-areas:
+"title temperature"
+"meta meta";
+column-gap: var(--bade-pad-x);
+align-items: last baseline;
+}
+.header .meta {
+grid-area: meta;
+display: flex;
+flex-wrap: wrap;
+align-items: baseline;
+column-gap: var(--bade-pad-x);
+}
+.header .sampled {
+margin-inline-start: auto;
+white-space: nowrap;
+}
+.heading {
+grid-area: title;
+font-size: var(--ha-font-size-l, 1.143rem);
+font-weight: var(--ha-font-weight-medium, 500);
+line-height: var(--ha-line-height-condensed, 1.2);
+color: var(--primary-text-color);
+text-wrap: balance;
+hyphens: auto;
+overflow-wrap: break-word;
+}
+.unreachable {
+display: block;
+}
+.heading + .unreachable {
+margin-block-start: var(--ha-space-3, 12px);
+}
+.map-link {
+--mdc-icon-size: 1.1em;
+display: inline-grid;
+place-items: center;
+inline-size: 32px;
+block-size: 32px;
+margin-block: calc((1.2em - 32px) / 2);
+margin-inline: 2px calc((1.1em - 32px) / 2);
+vertical-align: middle;
+translate: 0 -0.12em;
+border-radius: 50%;
+color: var(--secondary-text-color);
+text-decoration: none;
+}
+.map-link:hover {
+color: var(--primary-text-color);
+background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.map-link:focus-visible {
+outline-offset: -2px;
+}
+.hero .map-link {
+color: inherit;
+}
+.hero .map-link:hover {
+background: rgb(0 0 0 / 0.3);
+}
+.hero .map-link:focus-visible {
+outline: 2px solid #fff;
+outline-offset: -2px;
+}
+.place {
+margin: 2px 0 0;
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--secondary-text-color);
+}
+.closure {
+display: flex;
+align-items: center;
+gap: var(--bade-gap);
+padding: var(--ha-space-3, 12px) var(--bade-pad-x);
+background: var(--bade-alert-fill);
+color: var(--bade-on-alert);
+font-size: var(--ha-font-size-m, 1rem);
+font-weight: var(--ha-font-weight-medium, 500);
+}
+.closure ha-icon {
+flex: 0 0 auto;
+}
+.closure-reason {
+font-weight: var(--ha-font-weight-normal, 400);
+opacity: 0.92;
+}
+.season {
+margin-top: var(--bade-section-gap);
+}
+.reading-block {
+text-align: right;
+}
+.reading {
+grid-area: temperature;
+justify-self: end;
+margin: 0;
+font-size: var(--ha-font-size-xl, 1.429rem);
+font-weight: var(--ha-font-weight-medium, 500);
+line-height: 1.2;
+white-space: nowrap;
+}
+.reading-icon {
+--mdc-icon-size: 0.9em;
+display: inline-flex;
+translate: 0 calc(0.9em * 2 / 24);
+margin-inline-end: 4px;
+color: var(--secondary-text-color);
+}
+.sampled {
+margin: 2px 0 0;
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--secondary-text-color);
+}
+.season-status {
+display: flex;
+align-items: center;
+gap: 6px;
+margin-top: var(--ha-space-1, 4px);
+font-size: var(--ha-font-size-s, 0.857rem);
+color: var(--secondary-text-color);
+}
+.tiles {
+display: grid;
+grid-template-columns: repeat(2, minmax(0, 1fr));
+gap: var(--bade-section-gap) var(--ha-space-4, 16px);
+margin: var(--bade-section-gap) 0 0;
+}
+.tile {
+min-width: 0;
+}
+.tile dt {
+display: flex;
+flex-wrap: wrap;
+align-items: center;
+gap: 0 4px;
+color: var(--secondary-text-color);
+font-size: var(--ha-font-size-s, 0.857rem);
+}
+.tile dd {
+margin: 0;
+}
+.tile.is-trackable {
+cursor: pointer;
+}
+.tile.is-tracked dt {
+color: var(--primary-text-color);
+}
+.tile-value {
+display: flex;
+align-items: baseline;
+flex-wrap: wrap;
+column-gap: 4px;
+margin-top: 2px;
+color: var(--primary-text-color);
+font-size: var(--ha-font-size-xl, 1.429rem);
+font-weight: var(--ha-font-weight-medium, 500);
+line-height: 1.2;
+}
+.tile-icon {
+--mdc-icon-size: 0.9em;
+align-self: center;
+margin-inline-end: 4px;
+color: var(--secondary-text-color);
+}
+.tile-tail {
+display: inline-flex;
+align-items: center;
+column-gap: 5px;
+font-size: var(--ha-font-size-s, 0.857rem);
+white-space: nowrap;
+}
+.tile-trend {
+--mdc-icon-size: 1.2em;
+display: inline-flex;
+color: var(--secondary-text-color);
+}
+.tile-value .unit {
+margin-left: 0;
+}
+.tile-detail {
+margin-top: 2px;
+color: var(--secondary-text-color);
+font-size: var(--ha-font-size-s, 0.857rem);
+}
+.unit {
+color: var(--secondary-text-color);
+font-size: var(--ha-font-size-s, 0.857rem);
+font-weight: var(--ha-font-weight-normal, 400);
+margin-left: 4px;
+}
+.quality-symbol {
+--mdc-icon-size: 1.1em;
+display: inline-flex;
+}
+.quality-symbol.is-excellent,
+.quality-symbol.is-good {
+color: var(--bade-ok);
+}
+.quality-symbol.is-sufficient {
+color: var(--bade-warn);
+}
+.quality-symbol.is-poor {
+color: var(--bade-alert);
+}
+.attribution {
+margin: var(--bade-section-gap) 0 0;
+padding-top: var(--ha-space-2, 8px);
+border-top: 1px solid var(--divider-color, rgba(127, 127, 127, 0.2));
+font-size: var(--ha-font-size-xs, 0.786rem);
+line-height: var(--ha-line-height-condensed, 1.2);
+color: var(--secondary-text-color);
+}
+.version-banner {
+display: flex;
+align-items: center;
+gap: var(--bade-gap);
+padding: var(--ha-space-2, 8px) var(--bade-pad-x);
+background: color-mix(in srgb, var(--bade-warn) 16%, transparent);
+color: var(--primary-text-color);
+font-size: var(--ha-font-size-s, 0.857rem);
+}
+.version-banner button {
+margin-left: auto;
+font: inherit;
+color: var(--primary-text-color);
+background: transparent;
+border: 1px solid currentColor;
+border-radius: var(--bade-radius-sm);
+padding: 4px 10px;
+cursor: pointer;
+min-height: 24px;
+}
+.visually-hidden {
+position: absolute;
+width: 1px;
+height: 1px;
+margin: -1px;
+padding: 0;
+overflow: hidden;
+clip-path: inset(50%);
+white-space: nowrap;
+border: 0;
+}
+:focus-visible {
+outline: 2px solid var(--bade-accent);
+outline-offset: 2px;
+}
+@container (max-width: 360px) {
+.tile-value,
+.reading {
+font-size: var(--ha-font-size-l, 1.143rem);
+}
+.quality-symbol {
+--mdc-icon-size: 0.85em;
+}
+.hero-value {
+font-size: var(--ha-font-size-3xl, 2rem);
+}
+.hero-icon {
+--bade-hero-icon: 1.25rem;
+}
+.hero-heading {
+font-size: var(--ha-font-size-l, 1.143rem);
+}
+.hero-sampled {
+display: none;
+}
+.reading-block.hero-fallback {
+display: block;
+}
+}
+@media (prefers-reduced-motion: reduce) {
+*,
+*::before,
+*::after {
+transition: none !important;
+animation: none !important;
+}
+}
+@media (forced-colors: active) {
+.closure {
+border: 1px solid CanvasText;
+}
+}`;function ri(e){let t={type:e.type??``};for(let[n,r]of Object.entries(e))oi(r)||(t[n]=r);for(let[e,n]of Object.entries(ai))e in t||(t[e]=n);return t}function ii(e){let t=ai,n={};for(let[r,i]of Object.entries(e))oi(i)||r in t&&t[r]===i||(n[r]=i);let{type:r,...i}=n;return{type:r,...i}}function B(e,t){if(t){if(t.device)return t.device;if(t.entity)return e?.entities?.[t.entity]?.device_id}}var ai,oi,si=t((()=>{ai={show_photo:!0,show_map:!0,show_season_track:!0,show_readings:!0,show_attribution:!0},oi=e=>e==null||e===``}));si();var ci=`0.3.1`,li=`badegewaesser-austria-card`,ui,di,ea,ta,na,ra,ia=t((()=>{ui={no_samples:`Noch keine Proben in dieser Saison`,unreachable:`Keine aktuellen Daten von der AGES`,unreachable_detail:`Verschwindet das nicht von selbst, findest du den Grund unter Einstellungen → Reparaturen.`,closed:`Baden verboten`,sampled_on:`Probe vom {date}`,not_measured:`nicht gemessen`,season_axis_label:`Proben der Saison {year}`,water_quality:`Wasserqualität`,e_coli:`E. coli`,enterococci:`Enterokokken`,secchi_depth:`Sichttiefe`,water_temperature:`Wassertemperatur`,rating_year:`Bewertung {year}`,no_rating:`noch nicht bewertet`,below_limit:`unter der Nachweisgrenze`,attribution:`Datenquelle: AGES · CC BY 3.0 AT`,tile_trend_up:`Gestiegen seit der Probe davor`,tile_trend_down:`Gesunken seit der Probe davor`,tile_trend_steady:`Etwa gleich wie bei der Probe davor`,photo_alt:`Badestelle {name}`,photo_credit:`Fotonachweis`,photo_source:`Quelle: AGES Badegewässer-Monitoring`,map_link:`{name} auf der Karte zeigen`,show_map:`Karte zeigen`,show_photo:`Foto zeigen`},di={excellent:`Ausgezeichnet`,good:`Gut`,sufficient:`Ausreichend`,poor:`Mangelhaft`},ea={entity_missing:`Die Entität {entity} gibt es nicht mehr. Wähle im Karteneditor eine andere aus.`,not_this_integration:`{entity} gehört nicht zu Badegewässer Austria. Wähle eine Entität dieser Integration.`,no_device:`Wähle im Karteneditor ein Badegewässer aus.`,device_missing:`Dieses Badegewässer gibt es nicht mehr. Wähle im Karteneditor ein anderes aus.`},ta={mismatch:`Diese Karte ist veraltet ({card} statt {integration}).`,reload:`Neu laden`},na={device:`Badegewässer`,device_helper:`Welchen See oder Fluss die Karte zeigen soll.`,name:`Titel`,name_helper:`Leer lassen, um den Namen des Badegewässers zu verwenden.`,show_photo:`Foto zeigen`,show_photo_helper:`Ein Bild der Badestelle, sofern es eines gibt.`,show_map:`Karte anbieten`,show_map_helper:`Eine Schaltfläche auf dem Foto wechselt zur Karte der Badestelle und zurück. Ab Home Assistant 2026.9.`,show_season_track:`Saisonverlauf zeigen`,show_season_track_helper:`Die Proben der Saison als Zeitachse.`,show_readings:`Messwerte zeigen`,show_readings_helper:`Wasserqualität, E. coli, Enterokokken und Sichttiefe.`,show_attribution:`Datenquelle zeigen`,show_attribution_helper:`Die Quellenangabe der AGES unter den Messwerten. Die Entitäten tragen sie so oder so.`},ra={card:ui,quality:di,error:ea,version:ta,editor:na}})),aa,oa,sa,ca,la,ua,da=t((()=>{aa={no_samples:`No samples yet this season`,unreachable:`No current data from AGES`,unreachable_detail:`If this doesn't clear on its own, Settings → Repairs explains why.`,closed:`Swimming prohibited`,sampled_on:`Sampled {date}`,not_measured:`not measured`,season_axis_label:`Samples from the {year} season`,water_quality:`Water quality`,e_coli:`E. coli`,enterococci:`Enterococci`,secchi_depth:`Secchi depth`,water_temperature:`Water temperature`,rating_year:`{year} rating`,no_rating:`not yet rated`,below_limit:`below the detection limit`,attribution:`Data source: AGES · CC BY 3.0 AT`,tile_trend_up:`Up since the sample before`,tile_trend_down:`Down since the sample before`,tile_trend_steady:`About the same as the sample before`,photo_alt:`Bathing spot at {name}`,photo_credit:`Photo credit`,photo_source:`Source: AGES bathing-water monitoring`,map_link:`Show {name} on the map`,show_map:`Show map`,show_photo:`Show photo`},oa={excellent:`Excellent`,good:`Good`,sufficient:`Sufficient`,poor:`Poor`},sa={entity_missing:`The entity {entity} no longer exists. Pick another one in the card editor.`,not_this_integration:`{entity} isn't part of Badegewässer Austria. Pick an entity from this integration.`,no_device:`Pick a bathing water in the card editor.`,device_missing:`That bathing water no longer exists. Pick another one in the card editor.`},ca={mismatch:`This card is out of date ({card} instead of {integration}).`,reload:`Reload`},la={device:`Bathing water`,device_helper:`Which lake or river the card should show.`,name:`Title`,name_helper:`Leave empty to use the bathing water's own name.`,show_photo:`Show the photo`,show_photo_helper:`A picture of the bathing spot, where there is one.`,show_map:`Offer the map`,show_map_helper:`A button on the photo switches to a map of the bathing spot and back. Needs Home Assistant 2026.9 or newer.`,show_season_track:`Show the season track`,show_season_track_helper:`This season's samples on a time axis.`,show_readings:`Show the readings`,show_readings_helper:`Water quality, E. coli, enterococci and Secchi depth.`,show_attribution:`Show the data source`,show_attribution_helper:`The AGES credit under the readings. The entities carry it either way.`},ua={card:aa,quality:oa,error:sa,version:ca,editor:la}}));function V(e,t,n={}){let r=(t??H).toLowerCase().split(`-`)[0]??H,[i,a]=e.split(`.`),o=eo[r]??eo[H],s=eo[H],c=e=>i&&a?e?.[i]?.[a]:void 0,l=c(o)??c(s)??e;return Object.entries(n).reduce((e,[t,n])=>e.replaceAll(`{${t}}`,String(n)),l)}var eo,H,to=t((()=>{ia(),da(),eo={de:ra,en:ua},H=`en`}));tr(),to();var no={month:5,day:15},ro={month:8,day:31},io=10,ao=24,oo=44,so=36,co=240,lo=14,uo=3,es=48,ts=4,ns=6,rs=12,is=[5,6,7,8],as=e=>{let t=Date.UTC(e.getUTCFullYear(),0,1),n=Date.UTC(e.getUTCFullYear(),e.getUTCMonth(),e.getUTCDate());return Math.round((n-t)/864e5)};function os(e){let t=e.getUTCFullYear(),n=as(new Date(Date.UTC(t,no.month-1,no.day))),r=as(new Date(Date.UTC(t,ro.month-1,ro.day)))-n;return r<=0?0:Math.min(1,Math.max(0,(as(e)-n)/r))}var ss=e=>{let t=/* @__PURE__ */ new Date(`${e}T00:00:00Z`);return Number.isNaN(t.getTime())?null:t};function cs(e,t){let n=Array.from({length:uo},()=>-1/0);return e.map(e=>{if(e.value===null)return null;let r=n.findIndex(n=>e.fraction-n>=t);return r<0?null:(n[r]=e.fraction,r)})}var U=e=>`${(e*100).toFixed(3)}%`;function ls(e){let{samples:t,formatDate:n,formatTemperature:r,language:i}=e,a=us(e);return t.length===0?V(`card.no_samples`,i):t.map(e=>{let t=ss(e.date);return`${t?n(t):e.date}: ${r(a(e),e)}`}).join(`, `)}function us(e){let t=e.read??(e=>e.water_temperature);return e=>t(e)??null}function ds(e){let{samples:t,now:n,language:r,formatDate:i,formatTemperature:a,formatLabel:o,hovered:s,onHover:c,axisWidth:l}=e,u=us(e),d=os(n),f=t.map(e=>({sample:e,date:ss(e.date)})).filter(e=>e.date!==null).map(e=>{let t=os(e.date);return{...e,fraction:t,cx:U(t)}}),p=cs(f.map(e=>({fraction:e.fraction,value:u(e.sample)})),so/(l&&l>0?l:co)),m=Math.max(0,...p.map(e=>e??0))*lo,h=ao+m,g=f.length-1,_=s==null?void 0:f[s],v=f.at(-1)?.date.getUTCFullYear()??n.getUTCFullYear(),y=e=>new Intl.DateTimeFormat(r??`en`,{month:`short`,timeZone:`UTC`}).format(new Date(Date.UTC(v,e-1,15)));return j`
     <div class="track-wrap">
       <!-- role="group", not "img". ARIA makes every descendant of an img
            presentational, so the focusable, labelled points below would take
@@ -1033,126 +713,89 @@ rr(),or(),sr(),cr(),lr(),ur(),dr(),ei()}));ti(),tr();var ni=l`
             >
           </div>`:P}
     </div>
-  `}var ec=l`
-  /* Room for the end dots at 0% and 100%: the latest dot's radius
-     (LATEST_R, 6px) plus 2. Keep in step with LATEST_R by hand. */
-  .track-wrap {
-    position: relative;
-    padding-inline: 8px;
-    margin-top: var(--ha-space-1, 4px);
-  }
-
-  /* An in-card tooltip rather than an SVG <title>. The native one renders as
-     an OS tooltip box outside the card, unthemed and detached from the point
-     it describes. This one sits above its dot, inherits the theme, and
-     appears on keyboard focus as well as hover — the values also stay
-     reachable as text in the visually-hidden twin, so it enhances rather than
-     gates. */
-  .tip {
-    position: absolute;
-    /* Over the dot and its value label, which it stands in for. */
-    bottom: 34px;
-    left: clamp(0px, var(--tip-x), 100%);
-    translate: -50% 0;
-    display: flex;
-    gap: var(--ha-space-2, 8px);
-    align-items: baseline;
-    white-space: nowrap;
-    padding: 4px 8px;
-    border-radius: var(--bade-radius-sm, 4px);
-    background: var(--ha-card-background, var(--card-background-color, #fff));
-    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
-    box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.25));
-    font-size: var(--ha-font-size-s, 0.857rem);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .tip-date {
-    color: var(--secondary-text-color);
-  }
-
-  .tip-value {
-    color: var(--primary-text-color);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .point {
-    cursor: default;
-  }
-
-  .point:focus-visible {
-    outline: 2px solid var(--bade-accent);
-    outline-offset: 2px;
-    border-radius: var(--bade-radius-sm, 4px);
-  }
-
-  .track {
-    display: block;
-    width: 100%;
-    /* Sized to include the month labels. A container that fits only the plot
-       gives the card a tiny nested scrollbar instead of an axis.
-
-       There is no viewBox on purpose, so one CSS pixel is one user unit: r=4
-       draws a 8px CIRCLE at any card width. With a viewBox plus
-       preserveAspectRatio="none" the x and y scales differ and every dot
-       renders as a horizontally stretched ellipse. */
-    height: 48px;
-    overflow: visible;
-  }
-
-  .track-ground {
-    stroke: var(--bade-track);
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-
-  .track-filled {
-    stroke: var(--bade-accent);
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-
-  .dot {
-    fill: var(--bade-accent);
-    /* A 2px surface ring rather than a border, so overlapping dots separate
-       without drawing an outline around every mark. */
-    stroke: var(--ha-card-background, var(--card-background-color, #fff));
-    stroke-width: 2;
-  }
-
-  .hit {
-    fill: transparent;
-    /* Pointer only; the group carries the accessible name. */
-    pointer-events: all;
-  }
-
-  .month {
-    fill: var(--secondary-text-color);
-    font-size: 10px;
-    font-family: var(--ha-font-family-body, inherit);
-  }
-
-  /* Text tokens, never the mark's colour: the dot carries identity, the
-     label only the value. The latest reads in full ink, the others quieter. */
-  .value-label {
-    fill: var(--secondary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-    font-family: var(--ha-font-family-body, inherit);
-  }
-
-  .value-label.is-latest {
-    fill: var(--primary-text-color);
-    font-weight: var(--ha-font-weight-medium, 500);
-  }
-
-  @media (forced-colors: active) {
-    .track-filled,
-    .dot {
-      forced-color-adjust: none;
-    }
-  }
-`,tc,nc,rc,W,G,K,q,J,ic,ac=t((()=>{tc=`badegewaesser_austria`,nc=`photo`,rc=/* @__PURE__ */ new Set([`unknown`,`unavailable`,``,`none`]),W=e=>e!==void 0&&!rc.has(e.state.toLowerCase()),G=e=>{if(!W(e))return null;let t=Number(e?.state);return Number.isFinite(t)?t:null},K=e=>e?.locale?.language??e?.language,q=(e,t,n=1)=>e===null?null:new Intl.NumberFormat(t??`en`,{minimumFractionDigits:n,maximumFractionDigits:n}).format(e),J=(e,t)=>new Intl.DateTimeFormat(t??`en`,{day:`numeric`,month:`long`,timeZone:`UTC`}).format(e),ic=(e,t,n)=>{let r=q(e,n,0);return r===null?null:t?`<${r}`:r}}));function Y(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var oc,sc=t((()=>{oc=(e,t,n)=>{e.dispatchEvent(new CustomEvent(t,{detail:n,bubbles:!0,composed:!0}))}})),cc=/* @__PURE__ */ n({BadegewaesserAustriaCardEditor:()=>X}),lc,uc,dc,X,el=t((()=>{tr(),to(),sc(),ac(),lc=[{name:`device`,required:!0,selector:{device:{filter:{integration:tc}}}},{name:`name`,selector:{text:{}}},{name:`show_photo`,selector:{boolean:{}}},{name:`show_map`,selector:{boolean:{}}},{name:`show_season_track`,selector:{boolean:{}}},{name:`show_readings`,selector:{boolean:{}}},{name:`show_attribution`,selector:{boolean:{}}}],uc=/* @__PURE__ */ new Set([`show_photo`,`show_map`]),dc=lc.filter(e=>!uc.has(e.name)),X=class extends L{constructor(...e){super(...e),this._computeLabel=e=>V(`editor.${e.name}`,K(this.hass)),this._computeHelper=e=>{let t=`editor.${e.name}_helper`,n=V(t,K(this.hass));return n===t?void 0:n},this._valueChanged=e=>{let t=ii(e.detail.value);this._config=t,oc(this,`config-changed`,{config:t})}}setConfig(e){this._config=e}render(){return!this.hass||!this._config?P:j`
+  `}var ec=l`.track-wrap {
+position: relative;
+padding-inline: 8px;
+margin-top: var(--ha-space-1, 4px);
+}
+.tip {
+position: absolute;
+bottom: 34px;
+left: clamp(0px, var(--tip-x), 100%);
+translate: -50% 0;
+display: flex;
+gap: var(--ha-space-2, 8px);
+align-items: baseline;
+white-space: nowrap;
+padding: 4px 8px;
+border-radius: var(--bade-radius-sm, 4px);
+background: var(--ha-card-background, var(--card-background-color, #fff));
+border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+box-shadow: var(--ha-card-box-shadow, 0 2px 6px rgba(0, 0, 0, 0.25));
+font-size: var(--ha-font-size-s, 0.857rem);
+pointer-events: none;
+z-index: 1;
+}
+.tip-date {
+color: var(--secondary-text-color);
+}
+.tip-value {
+color: var(--primary-text-color);
+font-variant-numeric: tabular-nums;
+}
+.point {
+cursor: default;
+}
+.point:focus-visible {
+outline: 2px solid var(--bade-accent);
+outline-offset: 2px;
+border-radius: var(--bade-radius-sm, 4px);
+}
+.track {
+display: block;
+width: 100%;
+height: 48px;
+overflow: visible;
+}
+.track-ground {
+stroke: var(--bade-track);
+stroke-width: 2;
+stroke-linecap: round;
+}
+.track-filled {
+stroke: var(--bade-accent);
+stroke-width: 2;
+stroke-linecap: round;
+}
+.dot {
+fill: var(--bade-accent);
+stroke: var(--ha-card-background, var(--card-background-color, #fff));
+stroke-width: 2;
+}
+.hit {
+fill: transparent;
+pointer-events: all;
+}
+.month {
+fill: var(--secondary-text-color);
+font-size: 10px;
+font-family: var(--ha-font-family-body, inherit);
+}
+.value-label {
+fill: var(--secondary-text-color);
+font-size: var(--ha-font-size-s, 0.857rem);
+font-family: var(--ha-font-family-body, inherit);
+}
+.value-label.is-latest {
+fill: var(--primary-text-color);
+font-weight: var(--ha-font-weight-medium, 500);
+}
+@media (forced-colors: active) {
+.track-filled,
+.dot {
+forced-color-adjust: none;
+}
+}`,tc,nc,rc,W,G,K,q,J,ic,ac=t((()=>{tc=`badegewaesser_austria`,nc=`photo`,rc=/* @__PURE__ */ new Set([`unknown`,`unavailable`,``,`none`]),W=e=>e!==void 0&&!rc.has(e.state.toLowerCase()),G=e=>{if(!W(e))return null;let t=Number(e?.state);return Number.isFinite(t)?t:null},K=e=>e?.locale?.language??e?.language,q=(e,t,n=1)=>e===null?null:new Intl.NumberFormat(t??`en`,{minimumFractionDigits:n,maximumFractionDigits:n}).format(e),J=(e,t)=>new Intl.DateTimeFormat(t??`en`,{day:`numeric`,month:`long`,timeZone:`UTC`}).format(e),ic=(e,t,n)=>{let r=q(e,n,0);return r===null?null:t?`<${r}`:r}}));function Y(e,t,n,r){var i=arguments.length,a=i<3?t:r===null?r=Object.getOwnPropertyDescriptor(t,n):r,o;if(typeof Reflect==`object`&&typeof Reflect.decorate==`function`)a=Reflect.decorate(e,t,n,r);else for(var s=e.length-1;s>=0;s--)(o=e[s])&&(a=(i<3?o(a):i>3?o(t,n,a):o(t,n))||a);return i>3&&a&&Object.defineProperty(t,n,a),a}var oc,sc=t((()=>{oc=(e,t,n)=>{e.dispatchEvent(new CustomEvent(t,{detail:n,bubbles:!0,composed:!0}))}})),cc=/* @__PURE__ */ n({BadegewaesserAustriaCardEditor:()=>X}),lc,uc,dc,X,el=t((()=>{tr(),to(),sc(),ac(),lc=[{name:`device`,required:!0,selector:{device:{filter:{integration:tc}}}},{name:`name`,selector:{text:{}}},{name:`show_photo`,selector:{boolean:{}}},{name:`show_map`,selector:{boolean:{}}},{name:`show_season_track`,selector:{boolean:{}}},{name:`show_readings`,selector:{boolean:{}}},{name:`show_attribution`,selector:{boolean:{}}}],uc=/* @__PURE__ */ new Set([`show_photo`,`show_map`]),dc=lc.filter(e=>!uc.has(e.name)),X=class extends L{constructor(...e){super(...e),this._computeLabel=e=>V(`editor.${e.name}`,K(this.hass)),this._computeHelper=e=>{let t=`editor.${e.name}_helper`,n=V(t,K(this.hass));return n===t?void 0:n},this._valueChanged=e=>{let t=ii(e.detail.value);this._config=t,oc(this,`config-changed`,{config:t})}}setConfig(e){this._config=e}render(){return!this.hass||!this._config?P:j`
       <ha-form
         .hass=${this.hass}
         .data=${ri(this._config)}
