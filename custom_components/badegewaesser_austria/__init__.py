@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
-from homeassistant.core import CoreState, Event, HomeAssistant
+from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -99,11 +99,16 @@ async def async_setup_entry(
     # first entry pays for a fetch; later entries reuse the snapshot that is
     # already in memory, which is the whole point of sharing the coordinator.
     if not await coordinator.async_ensure_fresh():
+        # The coordinator's error is a whole translated sentence already, so
+        # its parts are passed on. As the detail of another sentence it would
+        # say everything twice, and call an unreadable document unreachable.
+        err = coordinator.last_exception
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
-            translation_key="cannot_connect",
-            translation_placeholders={"detail": str(coordinator.last_exception)},
-        )
+            translation_key=getattr(err, "translation_key", None) or "cannot_connect",
+            translation_placeholders=getattr(err, "translation_placeholders", None)
+            or {"detail": str(err)},
+        ) from err
 
     site_id: str = entry.data[CONF_SITE_ID]
     site = coordinator.data.get(site_id)
@@ -120,6 +125,14 @@ async def async_setup_entry(
             site_id,
         )
         async_report_missing_site(hass, entry)
+
+        @callback
+        def _reload_once_back() -> None:
+            # Setup is what names the device and withdraws the issue.
+            if site_id in coordinator.data:
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        entry.async_on_unload(coordinator.async_add_listener(_reload_once_back))
     else:
         async_clear_missing_site(hass, entry)
         device_registry = dr.async_get(hass)
@@ -139,8 +152,8 @@ async def async_setup_entry(
 
     # Single reload owner. Pairing this listener with a reloading config-flow
     # method (`async_update_reload_and_abort`) reloads twice, and HA has
-    # logged it as deprecated since 2026.6, so the options flow uses the
-    # non-reloading variant and lets this listener do the work.
+    # logged it as deprecated since 2026.6. The options flow reloads by itself
+    # only where this listener can't (`_save_and_reload` in config_flow.py).
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
 
