@@ -16,6 +16,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlow,
 )
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
@@ -60,6 +61,25 @@ def _format_distance(metres: float, language: str) -> str:
     km = metres / 1000
     text = f"{km:.1f}" if km < 10 else f"{km:.0f}"
     return f"{text.replace('.', ',')} km" if language.startswith("de") else f"{text} km"
+
+
+@callback
+def _save_and_reload(hass: HomeAssistant, entry: ConfigEntry, **changes: Any) -> None:
+    """Write the entry and have it reloaded exactly once.
+
+    The update listener from __init__.py reloads after a write, so a reload
+    from here next to it would be a second one. It stays quiet in two cases,
+    and the dialog would then say "saved" while the entry stays as it was:
+
+    - The setup had failed: the listener exists only after a successful one.
+      Look for it before the write, whose reload removes it.
+    - Nothing changed, for example when the settings are confirmed as they
+      are to try again.
+    """
+    has_listener = bool(entry.update_listeners)
+    changed = hass.config_entries.async_update_entry(entry, **changes)
+    if not (has_listener and changed):
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 def _site_label(site: BathingSite) -> str:
@@ -277,6 +297,7 @@ class BadegewaesserOptionsFlow(OptionsFlow):
         through September and then nothing until 15 May (see const.py).
         """
         if user_input is not None:
+            _save_and_reload(self.hass, self.config_entry, options=user_input)
             return self.async_create_entry(data=user_input)
 
         options = self.config_entry.options
