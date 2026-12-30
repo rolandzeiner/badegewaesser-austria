@@ -15,11 +15,12 @@ from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
-from homeassistant.core import CoreState, Event, HomeAssistant
+from homeassistant.core import CoreState, Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util.hass_dict import HassKey
 
 from .card_registration import JSModuleRegistration
 from .const import CONF_SITE_ID, DOMAIN
@@ -35,6 +36,9 @@ _LOGGER = logging.getLogger(__name__)
 # configuration.yaml is then reported instead of being passed through
 # unvalidated.
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+# Set once the last entry has taken the card's dashboard resource with it.
+_CARD_WITHDRAWN: HassKey[bool] = HassKey(f"{DOMAIN}_card_withdrawn")
 
 PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.IMAGE, Platform.SENSOR]
 
@@ -58,10 +62,8 @@ type BadegewaesserConfigEntry = ConfigEntry[BadegewaesserRuntimeData]
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Component-level setup: serve and register the Lovelace card.
 
-    Deliberately here and not in `async_setup_entry`. Resource registration is
-    per HA process, not per bathing water: doing it per entry would push a
-    fresh `?v=` to every browser session each time an entry loads, and the
-    frontend answers that by reloading — which with two entries never settles.
+    Here and not in `async_setup_entry`, because one static path and one
+    resource serve every bathing water.
     """
     async_register_websocket_commands(hass)
 
@@ -86,6 +88,11 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: BadegewaesserConfigEntry
 ) -> bool:
     """Set up one bathing water."""
+    # `async_setup` runs once per HA process, so it can't bring the card back
+    # when a bathing water is added after the last one was removed.
+    if hass.data.pop(_CARD_WITHDRAWN, False):
+        await JSModuleRegistration(hass).async_register()
+
     coordinator = await async_get_coordinator(hass)
 
     # Before the freshness check: an options change arrives here through the
@@ -99,27 +106,40 @@ async def async_setup_entry(
     # first entry pays for a fetch; later entries reuse the snapshot that is
     # already in memory, which is the whole point of sharing the coordinator.
     if not await coordinator.async_ensure_fresh():
+        # The coordinator's error is a whole translated sentence already, so
+        # its parts are passed on. As the detail of another sentence it would
+        # say everything twice, and call an unreadable document unreachable.
+        err = coordinator.last_exception
         raise ConfigEntryNotReady(
             translation_domain=DOMAIN,
-            translation_key="cannot_connect",
-            translation_placeholders={"detail": str(coordinator.last_exception)},
-        )
+            translation_key=getattr(err, "translation_key", None) or "cannot_connect",
+            translation_placeholders=getattr(err, "translation_placeholders", None)
+            or {"detail": str(err)},
+        ) from err
 
     site_id: str = entry.data[CONF_SITE_ID]
     site = coordinator.data.get(site_id)
     if site is None:
         # Deliberately NOT a ConfigEntryError. A bathing water can disappear
         # from the document because it was decommissioned, or because one
-        # fetch came back partial. Setting up anyway means the entities go
-        # unavailable and recover on their own if the site returns, while the
-        # repair issue tells the user what happened and offers the only action
-        # that actually helps if it is permanent: remove the entry.
+        # fetch came back partial. The entry loads with unavailable entities
+        # and recovers on its own if the site returns, while the repair issue
+        # says what happened and what helps if it is permanent: removing the
+        # entry.
         _LOGGER.warning(
             "Bathing water %s is not in the AGES document; its entities will "
             "stay unavailable until it returns",
             site_id,
         )
         async_report_missing_site(hass, entry)
+
+        @callback
+        def _reload_once_back() -> None:
+            # Setup is what names the device and withdraws the issue.
+            if site_id in coordinator.data:
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        entry.async_on_unload(coordinator.async_add_listener(_reload_once_back))
     else:
         async_clear_missing_site(hass, entry)
         device_registry = dr.async_get(hass)
@@ -138,9 +158,9 @@ async def async_setup_entry(
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     # Single reload owner. Pairing this listener with a reloading config-flow
-    # method (`async_update_reload_and_abort`) is deprecated in HA 2026.6 and
-    # a hard error in 2026.12, so the options flow uses the non-reloading
-    # variant and lets this listener do the work.
+    # method (`async_update_reload_and_abort`) reloads twice, and HA has
+    # logged it as deprecated since 2026.6. The options flow reloads by itself
+    # only where this listener can't (`_save_and_reload` in config_flow.py).
     entry.async_on_unload(entry.add_update_listener(_async_reload_entry))
     return True
 
@@ -179,6 +199,7 @@ async def async_remove_entry(
     # Nothing is left to report an outage for.
     async_clear_outage(hass)
     await JSModuleRegistration(hass).async_unregister()
+    hass.data[_CARD_WITHDRAWN] = True
 
 
 async def _async_reload_entry(

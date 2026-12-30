@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.syrupy import HomeAssistantSnapshotExtension
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.badegewaesser_austria.const import CONF_SITE_ID, DOMAIN
@@ -24,14 +24,12 @@ NEVER_SAMPLED_SITE_ID = "AT9999999999999003"
 # Ships LONGITUDE/LATITUDE of "0" upstream.
 NULL_ISLAND_SITE_ID = "AT3230004400240040"
 
-pytest_plugins = "pytest_homeassistant_custom_component"
-
 
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(
     enable_custom_integrations: None,
 ) -> None:
-    """Let PHACC load `custom_components/` at all.
+    """Let the test package load `custom_components/` at all.
 
     Without it every `async_setup` fails with "Integration not found" and the
     failure looks like a bug in this integration rather than a missing test
@@ -61,12 +59,10 @@ def no_deprecated_ha_api(
       *test* file. Governed by `core_behavior`, the strictest tier, and so
       the first to turn a warning into a `RuntimeError`.
 
-    Watching only the first shape is what let `device_registry.async_get_device`
-    reach a hard CI failure across three portfolio repos on 2026-08-29. The
-    deprecation had been logging since HA 2026.7, but only ever from the test
-    file, so a single-shape tripwire never saw it. Catching both shapes means
-    a deprecation fails the build while it is still a warning in our tier,
-    which makes the eventual flip to ERROR a no-op.
+    Watching only the first shape misses a deprecated call that only the test
+    files make. Catching both means a deprecation fails the build while it is
+    still a warning in our tier, which makes the eventual flip to ERROR a
+    no-op.
 
     Records are read per phase via `get_records`, not from `caplog.text`:
     pytest installs a fresh handler for each of setup/call/teardown, so by the
@@ -143,17 +139,6 @@ def patched_clientsession(session: MagicMock) -> Generator[MagicMock]:
         return_value=session,
     ):
         yield session
-
-
-@pytest.fixture(autouse=True)
-def _reset_shared_coordinator() -> Generator[None]:
-    """Keep the domain-wide coordinator from leaking between tests.
-
-    It is memoised in `hass.data`, which PHACC rebuilds per test, so nothing
-    actually leaks today. The fixture is here to make that dependency
-    explicit rather than accidental.
-    """
-    yield
 
 
 @pytest.fixture(autouse=True, name="photo_dir")

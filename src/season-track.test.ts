@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 
-import { labelRows, latestFraction, seasonFraction, seasonTrackDescription } from "./season-track";
+import { labelRows, seasonFraction, seasonTrackDescription } from "./season-track";
 
 const at = (iso: string) => new Date(`${iso}T00:00:00Z`);
 
@@ -31,8 +31,7 @@ describe("seasonFraction", () => {
   });
 
   it("puts a late-August sample near the end of the axis", () => {
-    // 20 August is ~90% of 15 May to 31 August. It was ~69% while the axis
-    // wrongly ran to 30 September.
+    // 20 August is ~90% of 15 May to 31 August.
     expect(seasonFraction(at("2026-08-20"))).toBeGreaterThan(0.85);
   });
 
@@ -61,24 +60,9 @@ describe("seasonFraction", () => {
   });
 });
 
-describe("latestFraction", () => {
-  it("anchors to the newest sample", () => {
-    const samples = [
-      { date: "2026-06-01", water_temperature: 19 },
-      { date: "2026-08-20", water_temperature: 26.2 },
-    ];
-    expect(latestFraction(samples)).toBeCloseTo(seasonFraction(at("2026-08-20")));
-  });
-
-  it("falls back to the end of the axis with no samples", () => {
-    expect(latestFraction([])).toBe(1);
-  });
-});
-
 describe("seasonTrackDescription", () => {
   const options = {
     now: at("2026-09-15"),
-    inSeason: true,
     language: "de",
     formatDate: (date: Date) => date.toISOString().slice(0, 10),
     formatTemperature: (value: number | null) => (value === null ? "—" : `${value} °C`),

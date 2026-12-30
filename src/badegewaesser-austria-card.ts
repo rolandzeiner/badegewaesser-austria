@@ -39,6 +39,7 @@ import {
   languageOf,
   numericState,
 } from "./utils";
+import { versionBanner } from "./version-banner";
 
 /** Entity translation keys, which are stable where entity_ids are not. */
 const KEY = {
@@ -49,7 +50,6 @@ const KEY = {
   secchi: "secchi_depth",
   lastSample: "last_sample",
   closed: "closed",
-  season: "bathing_season",
   photo: PHOTO_KEY,
 } as const;
 
@@ -274,7 +274,6 @@ export class BadegewaesserAustriaCard extends LitElement {
   @property({ type: Boolean }) public preview = false;
 
   @state() private _config?: NormalisedConfig;
-  @state() private _staleVersion?: string;
   @state() private _hoveredPoint: number | null = null;
   // Which reading the season track shows: the hovered tile's, else the one
   // a tap pinned (touch has no hover), else the temperature.
@@ -290,7 +289,6 @@ export class BadegewaesserAustriaCard extends LitElement {
   private _photoTipHovered = false;
   private _photoTipPinned = false;
 
-  private _versionChecked = false;
   // The photo URL in use, and the photo state it belongs to. See _photoUrl.
   private _photo: { state: string; url: string } | undefined;
 
@@ -330,9 +328,8 @@ export class BadegewaesserAustriaCard extends LitElement {
    *
    * Measured in a browser on 2026-09-23 with every section on: 445px at
    * 500px wide, 430px at 300px, so about 9 -- the photo 174px, the season
-   * track 74px, the readings 143px, padding and footer the rest. This
-   * returned 4 until then, less than half the card. The photo grows with
-   * width (it is 20:7), so its 4 is generous at a typical column.
+   * track 74px, the readings 143px, padding and footer the rest. The photo
+   * grows with width (it is 20:7), so its 4 is generous at a typical column.
    */
   public getCardSize(): number {
     const config = this._config ?? normaliseConfig({});
@@ -353,9 +350,9 @@ export class BadegewaesserAustriaCard extends LitElement {
   }
 
   public getGridOptions(): Record<string, unknown> {
-    // The season track needs horizontal room to be worth drawing; below about
-    // six columns the container query collapses the readings to one per line
-    // and the card is still usable, so that is the honest minimum.
+    // The season track needs horizontal room to be worth drawing. Six columns
+    // are half a section: about 240px on a desktop, and about 165px on a phone,
+    // where a container query stacks the readings.
     // Measured at 12 and at 6 columns, the smallest height at which the
     // header (name, water temperature, sample date) still fits and the rest
     // scrolls: two rows, or four with the photo, which the header sits on.
@@ -396,45 +393,6 @@ export class BadegewaesserAustriaCard extends LitElement {
       }
     }
   }
-
-  protected override updated(): void {
-    void this._checkVersion();
-  }
-
-  /**
-   * Compare the bundle's version against the integration's.
-   *
-   * The `?v=` query on the resource URL is not enough on its own — a browser
-   * or a service worker can serve a cached bundle anyway. This asks the
-   * integration directly, which is the only answer that cannot be stale.
-   */
-  private async _checkVersion(): Promise<void> {
-    if (this._versionChecked || !this.hass?.callWS) return;
-    this._versionChecked = true;
-    try {
-      const result = await this.hass.callWS<{ version: string }>({
-        type: `${PLATFORM}/card_version`,
-      });
-      if (result?.version && result.version !== CARD_VERSION) {
-        this._staleVersion = result.version;
-      }
-    } catch {
-      // An older integration has no such command. Not knowing the version is
-      // not a reason to bother the user, so this stays silent by design.
-    }
-  }
-
-  private _reload = async (): Promise<void> => {
-    try {
-      if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((key) => caches.delete(key)));
-      }
-    } catch {
-      // Clearing the cache is best-effort; reload regardless.
-    }
-    location.reload();
-  };
 
   /**
    * Find every entity belonging to the configured bathing water.
@@ -477,8 +435,8 @@ export class BadegewaesserAustriaCard extends LitElement {
 
     const title = config.name ?? this._deviceName() ?? "";
     // Every entity is a coordinator entity, so all of them unavailable means
-    // the last fetch failed or none has worked since Home Assistant started.
-    // Rendering the body would then say "No samples yet" and "not yet
+    // the last fetch failed, none has worked since Home Assistant started, or
+    // AGES no longer lists this site. Rendering the body would then say "No samples yet" and "not yet
     // rated", which read like a real answer from AGES.
     if (Object.values(entities).every((entity) => !entity || entity.state === "unavailable")) {
       return this._renderAlert(localize("card.unreachable_detail", language), {
@@ -489,10 +447,8 @@ export class BadegewaesserAustriaCard extends LitElement {
 
     const temperature = entities[KEY.temperature];
     const closed = entities[KEY.closed];
-    const season = entities[KEY.season];
 
     const samples = (temperature?.attributes["season_samples"] ?? []) as SeasonSample[];
-    const inSeason = season?.state === "on";
     const isClosed = closed?.state === "on";
 
     const photo = entities[KEY.photo];
@@ -512,6 +468,7 @@ export class BadegewaesserAustriaCard extends LitElement {
 
     return html`
       <ha-card>
+        ${this._renderVersionBanner()}
         ${
           hero
             ? this._renderHero(
@@ -526,13 +483,12 @@ export class BadegewaesserAustriaCard extends LitElement {
               )
             : nothing
         }
-        ${this._renderVersionBanner(language)}
         ${isClosed ? this._renderClosure(closed, language) : nothing}
         <div class="body">
           ${hero ? nothing : this._renderHeader(title, mapLink, temperature, samples, language)}
           ${
             config.show_season_track
-              ? this._renderSeason(temperature, entities, samples, inSeason, language, hero)
+              ? this._renderSeason(temperature, entities, samples, language, hero)
               : nothing
           }
           ${config.show_readings ? this._renderReadings(entities, samples, language) : nothing}
@@ -551,8 +507,8 @@ export class BadegewaesserAustriaCard extends LitElement {
    * `notice` the "no current data" warning under the bathing water's name.
    *
    * The notice is worded neutrally on purpose. From entity states alone the
-   * card can't tell an AGES outage from a site AGES no longer lists; the
-   * Repairs issue raised for each case is what says which one it is.
+   * card can't tell an AGES outage from a site AGES no longer lists; a
+   * Repairs issue, where one was raised, says which it is.
    */
   private _renderAlert(
     message: string,
@@ -563,13 +519,14 @@ export class BadegewaesserAustriaCard extends LitElement {
     if (!notice) {
       return html`
         <ha-card>
+          ${this._renderVersionBanner()}
           <div class="body"><ha-alert alert-type="error">${message}</ha-alert></div>
         </ha-card>
       `;
     }
     return html`
       <ha-card>
-        ${this._renderVersionBanner(languageOf(this.hass))}
+        ${this._renderVersionBanner()}
         <div class="body">
           ${
             notice.title
@@ -584,22 +541,14 @@ export class BadegewaesserAustriaCard extends LitElement {
     `;
   }
 
-  private _renderVersionBanner(language: string | undefined): TemplateResult | typeof nothing {
-    if (!this._staleVersion || this.preview) return nothing;
-    return html`
-      <div class="version-banner">
-        <ha-icon icon="mdi:refresh" aria-hidden="true"></ha-icon>
-        <span
-          >${localize("version.mismatch", language, {
-            card: CARD_VERSION,
-            integration: this._staleVersion,
-          })}</span
-        >
-        <button type="button" @click=${this._reload}>
-          ${localize("version.reload", language)}
-        </button>
-      </div>
-    `;
+  /** Behind the version the integration reports, this offers a reload. */
+  private _renderVersionBanner(): TemplateResult | typeof nothing {
+    return versionBanner(this.hass, {
+      domain: PLATFORM,
+      version: CARD_VERSION,
+      name: "Badegewässer Austria",
+      preview: this.preview,
+    });
   }
 
   private _renderClosure(
@@ -945,11 +894,11 @@ export class BadegewaesserAustriaCard extends LitElement {
   /**
    * The heading without a photo, laid out like the photo's caption: the name
    * and the temperature on one row, the Bundesland and the sample date on
-   * the next. Two rows where the plain card used to spend four.
+   * the next.
    *
    * The Bundesland and the date share one row under both columns, so only
    * the temperature sizes the right column: as a grid cell of its own the
-   * date took 130px there and squeezed a long name onto three lines at
+   * date would take 130px there and squeeze a long name onto three lines at
    * 300px. The temperature is inline text, not a flex row, so the grid
    * aligns the digits' baseline with the name's (see .reading).
    */
@@ -1006,7 +955,6 @@ export class BadegewaesserAustriaCard extends LitElement {
     temperature: HassEntity | undefined,
     entities: SiteEntities,
     samples: SeasonSample[],
-    inSeason: boolean,
     language: string | undefined,
     hero = false,
   ): TemplateResult {
@@ -1017,7 +965,6 @@ export class BadegewaesserAustriaCard extends LitElement {
     const options = {
       samples,
       now: new Date(),
-      inSeason,
       language,
       formatDate: (date: Date) => formatSampleDate(date, language),
       hovered: this._hoveredPoint,
@@ -1052,10 +999,10 @@ export class BadegewaesserAustriaCard extends LitElement {
         }
         ${renderSeasonTrack(options)}
         ${
-          // Only an empty track gets a line. "Season over" / "season under way"
-          // used to sit here, but that was today's date against the statutory
-          // season, not anything AGES published -- the Badesaison entity carries
-          // it for automations, and the card now shows only what was measured.
+          // Only an empty track gets a line. Whether the season is under way is
+          // today's date against the statute, not anything AGES published: the
+          // Badesaison entity carries it, and the card shows only what was
+          // measured.
           samples.length === 0
             ? html`<p class="season-status">${localize("card.no_samples", language)}</p>`
             : nothing
@@ -1067,8 +1014,9 @@ export class BadegewaesserAustriaCard extends LitElement {
 
   /**
    * How the track reads and prints another reading than the temperature.
-   * Counts keep their "<15" for a below-limit sample; the unit goes into the
-   * tooltip, since the hovered tile already names the reading.
+   * Counts keep their "<15" for a below-limit sample and print without the
+   * unit, which goes into the tooltip, since the hovered tile already names
+   * the reading. The Secchi depth keeps its "m".
    */
   private _trackMetric(
     reading: TrackReading | null,
@@ -1110,12 +1058,13 @@ export class BadegewaesserAustriaCard extends LitElement {
   }
 
   /**
-   * The readings as a two-by-two grid: the verdict and the Secchi depth on
+   * The readings as a two-by-two grid (one column on the narrowest card): the
+   * verdict and the Secchi depth on
    * top, the two bacteria counts, which share a unit, underneath.
    *
    * Each tile is label, value, detail -- the label small above so the eye
-   * lands on the number, the reading's icon in front of it and its trend at
-   * the right edge. Still a description list, so a screen reader hears each
+   * lands on the number, the reading's icon in front of it and its trend
+   * right after the unit. Still a description list, so a screen reader hears each
    * label with its value. No boxes: the grid and the type carry the
    * structure.
    */

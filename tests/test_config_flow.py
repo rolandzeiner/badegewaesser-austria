@@ -5,10 +5,10 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 import pytest
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.badegewaesser_austria.config_flow import (
     CONF_BUNDESLAND,
@@ -17,6 +17,7 @@ from custom_components.badegewaesser_austria.config_flow import (
 from custom_components.badegewaesser_austria.const import (
     CONF_SCAN_INTERVAL_SEASON_HOURS,
     CONF_SITE_ID,
+    DEFAULT_SCAN_INTERVAL_SEASON_HOURS,
     DOMAIN,
 )
 from custom_components.badegewaesser_austria.coordinator import async_get_coordinator
@@ -289,7 +290,7 @@ async def test_site_that_vanishes_mid_flow_aborts(hass: HomeAssistant) -> None:
 async def test_options_flow_stores_the_season_interval(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
-    """The one setting left: outside the season the schedule is fixed."""
+    """The one setting: outside the season the schedule is fixed."""
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
@@ -307,29 +308,49 @@ async def test_options_flow_stores_the_season_interval(
     assert config_entry.options == {CONF_SCAN_INTERVAL_SEASON_HOURS: 4}
 
 
-async def test_options_change_reloads_the_entry(
-    hass: HomeAssistant, config_entry: MockConfigEntry
+@pytest.mark.parametrize("hours", [8, DEFAULT_SCAN_INTERVAL_SEASON_HOURS])
+@pytest.mark.parametrize("setup_failed", [False, True])
+async def test_saved_options_reload_the_entry_once(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    session: MagicMock,
+    setup_failed: bool,
+    hours: int,
 ) -> None:
-    """The update listener is the single reload owner.
+    """Saving takes effect at once, also after a setup that had failed.
 
-    The flow deliberately uses `async_create_entry`, not a reloading variant:
-    pairing an update listener with `async_update_reload_and_abort` is
-    deprecated in HA 2026.6 and a hard error in 2026.12, and double-reloads
-    today.
+    The update listener is the single reload owner, but it is quiet after a
+    failed setup and when the options are saved unchanged. The flow itself
+    reloads in those cases, and in no other, or the entry would reload twice.
     """
     config_entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={CONF_SCAN_INTERVAL_SEASON_HOURS: DEFAULT_SCAN_INTERVAL_SEASON_HOURS},
+    )
+    answer = session.get
+    if setup_failed:
+        session.get = MagicMock(side_effect=TimeoutError)
+    await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
+    assert config_entry.state is (
+        ConfigEntryState.SETUP_RETRY if setup_failed else ConfigEntryState.LOADED
+    )
+    session.get = answer
 
-    with patch("homeassistant.config_entries.ConfigEntries.async_reload") as reload:
-        result = await hass.config_entries.options.async_init(config_entry.entry_id)
-        await hass.config_entries.options.async_configure(
-            result["flow_id"],
-            {CONF_SCAN_INTERVAL_SEASON_HOURS: 8},
+    flow = await hass.config_entries.options.async_init(config_entry.entry_id)
+    with patch.object(
+        hass.config_entries, "async_reload", wraps=hass.config_entries.async_reload
+    ) as reload_entry:
+        result = await hass.config_entries.options.async_configure(
+            flow["flow_id"], {CONF_SCAN_INTERVAL_SEASON_HOURS: hours}
         )
         await hass.async_block_till_done()
 
-    assert reload.call_count == 1
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert reload_entry.call_count == 1
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert config_entry.options == {CONF_SCAN_INTERVAL_SEASON_HOURS: hours}
 
 
 async def test_site_step_aborts_if_upstream_dies_mid_flow(

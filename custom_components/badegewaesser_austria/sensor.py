@@ -176,6 +176,14 @@ def _temperature_attrs(site: BathingSite) -> dict[str, Any]:
 def _sample_attrs(site: BathingSite) -> dict[str, Any]:
     """The per-sample assessment that rides with the newest reading.
 
+    Published as the raw integer, because the available sources disagree about
+    what it means and none of them is AGES documentation. The live document
+    holds 1 (1282x), 2 (73x) and 3 (7x), and no 4. The AGES page of a site
+    shows three categories per measurement, "Ausgezeichnete", "Gute" and
+    "Mangelhafte Badegewässerqualität"; a third-party tutorial
+    (zeitwesentech.com) says "1=Ausgezeichnet, 4=Baden verboten", so
+    four. Putting it into words would mean picking a side.
+
     Note what is NOT here: a "days since sampling" attribute. It would derive
     from today's date, and this coordinator only writes state when the
     document changes — which out of season it never does. The attribute would

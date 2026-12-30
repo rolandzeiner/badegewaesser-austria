@@ -71,11 +71,10 @@ BELOW_DETECTION_OPERATOR: Final = "<N"
 RATING_CLASSES: Final = ("A", "B", "C", "D")
 
 # The per-year rating columns, matched against the WHOLE key (`re.fullmatch`)
-# and discovered from the document rather than listed here. This was a fixed
-# (2026, ..., 2022) tuple until 2026-09-23, which would have stopped reading
-# new ratings the day AGES published a year it did not name: `QUALITAET_2027`
-# would have been ignored and the sensor would have kept reporting 2026's
-# class as current, with nothing anywhere to say so.
+# and discovered from the document rather than listed here. A list would stop
+# reading new ratings the day AGES publishes a year it doesn't name: the
+# sensor would keep reporting last year's class as current, with nothing
+# anywhere to say so.
 #
 # `WASSERQUALITAET_JAHR_*` must NOT match. Those columns duplicate the matching
 # `QUALITAET_<year>` letter (verified byte-equal on all 260 sites) under
@@ -114,9 +113,8 @@ class BadegewaesserApiError(Exception):
     """Upstream could not be read or understood.
 
     A plain exception, so this module stays free of Home Assistant. It carries
-    the translation key so both callers can do the right thing: the
-    coordinator re-raises it as a translated `UpdateFailed`, the config flow
-    turns it into a form error. `status` is the HTTP status when the server
+    the translation key the coordinator re-raises it with, as a translated
+    `UpdateFailed`. `status` is the HTTP status when the server
     answered with one, so the outage tracker can tell a 5xx from a 404.
     """
 
@@ -214,8 +212,7 @@ def base_request_headers(user_agent: str) -> dict[str, str]:
     `Accept-Encoding` is deliberately ABSENT. aiohttp already negotiates
     `gzip, deflate, zstd` on Python 3.14, and setting the header here would
     REPLACE that offer rather than extend it — pinning `"gzip"` is a
-    downgrade. Several repos in this portfolio carry that bug; this one does
-    not, and `tests/test_api.py` asserts the key stays absent so a
+    downgrade. `tests/test_api.py` asserts the key stays absent, so a
     well-meaning edit trips CI.
     """
     return {
@@ -252,7 +249,7 @@ def _parse_coordinate(raw: Any) -> float | None:
 
     Upstream sends the string "0" for a site whose position it does not have.
     Taken literally that places the site in the Gulf of Guinea, roughly 5000 km
-    from Austria — which would quietly win any "nearest bathing water" ranking.
+    from Austria: last in any distance ranking, and a marker in the sea.
     Exactly one of the 260 sites is in this state (measured 2026-09-22), and
     the honest representation is "no position", not (0, 0).
     """
@@ -485,18 +482,12 @@ class BadegewaesserClient:
         self.upstream_version: str | None = None
         # The DECODED size — aiohttp has already undone the gzip by the time
         # `read()` returns, so this is ~312 KB, not the ~24 KB on the wire.
-        # It was called `last_wire_bytes` until 2026-09-23, which made the
-        # diagnostics dump overstate the transfer thirteen-fold.
         self.last_payload_bytes: int | None = None
 
     @property
     def digest(self) -> str | None:
         """Digest of the last document that was actually parsed."""
         return self._digest
-
-    def reset_cache(self) -> None:
-        """Forget the digest so the next fetch definitely re-parses."""
-        self._digest = None
 
     async def async_fetch(self) -> dict[str, BathingSite] | None:
         """Fetch the document. Returns None when the content is unchanged.

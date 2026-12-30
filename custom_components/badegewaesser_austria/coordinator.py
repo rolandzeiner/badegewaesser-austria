@@ -143,8 +143,8 @@ def is_late_results_window(day: date) -> bool:
 def next_monitoring_start(now: datetime) -> datetime:
     """Local midnight on the next day the monitoring window opens.
 
-    Only asked for while polling sleeps, from October to 14 May, so the
-    window opens later this year or in the next one.
+    Asked for from the last September poll to 14 May, so the window opens
+    later this year or in the next one.
     """
     start = now.replace(
         month=MONITORING_START_MONTH,
@@ -221,10 +221,10 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
         # poll's own jitter, or the wider one for waking from dormancy.
         self._jitter = jitter or (lambda spread: random.uniform(0, spread))
         self._consecutive_failures = 0
-        # Tracked here rather than inside the snapshot: the snapshot must stay
-        # identity-stable across an unchanged fetch for `always_update=False`
-        # to suppress listener callbacks, and a fetch timestamp inside it
-        # would change on every poll and defeat that.
+        # Tracked here rather than inside the snapshot: with
+        # `always_update=False` an unchanged snapshot suppresses the listener
+        # callbacks, and a fetch timestamp inside it would differ on every
+        # poll and defeat that.
         self.last_fetch_utc: datetime | None = None
         # The readiness fetch under way, which concurrent callers join. See
         # `async_ensure_fresh`.
@@ -264,7 +264,7 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
 
         The MONITORING window, not the legal season, sets the fast cadence:
         the point of it is catching data that moves, and the pre-season
-        sample moves a month before the season opens. September polls daily
+        sample comes up to three weeks before the season opens. September polls daily
         for late results, and never faster than the season does. From
         October to 14 May nothing is polled at all; see const.py.
         """
@@ -321,8 +321,8 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
         """Apply the entries' current options to the poll interval now.
 
         Called on every entry setup, which is also what an options change
-        triggers via the reload listener. Without it the new interval only
-        took effect after one more poll at the old one.
+        triggers via the reload listener. Without it the new interval would
+        only take effect after one more poll at the old one.
 
         With no subscribed entities there is no timer, and the first entity
         to subscribe schedules with the new value anyway. With other entries
@@ -364,14 +364,16 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
         older than the cadence: this coordinator outlives its entries (see
         `async_unload_entry`), so removing the last bathing water and adding
         one back weeks later would otherwise serve the snapshot from whenever
-        polling stopped until the next scheduled poll.
+        polling stopped until the next scheduled poll. After a failed refresh
+        it fetches as well, however young the snapshot is: answering "failed"
+        from memory would keep setups and the config flow from reaching a
+        service that is back.
 
         A caller that arrives while that fetch is under way joins it rather
         than starting its own. Home Assistant sets up every entry of a domain
-        at once at startup, and each saw no snapshot yet: twenty bathing
-        waters made twenty identical requests per restart. Measured with six
-        entries, six requests. The fetch is shielded, so one caller being
-        cancelled does not cancel it for the others.
+        at once at startup, so without that twenty bathing waters would make
+        twenty identical requests per restart. The fetch is shielded, so one
+        caller being cancelled does not cancel it for the others.
 
         Returns whether the latest refresh succeeded. Callers raise their own
         error, because a flow aborts where a setup retries.
@@ -379,8 +381,8 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
         fetch = self._fresh_fetch
         # A finished fetch is not one to join: the next caller decides afresh.
         if fetch is None or fetch.done():
-            if self.data and not self._snapshot_is_stale():
-                return self.last_update_success
+            if self.data and self.last_update_success and not self._snapshot_is_stale():
+                return True
             fetch = self._fresh_fetch = self.hass.async_create_task(
                 self.async_refresh(), f"{DOMAIN} readiness fetch"
             )

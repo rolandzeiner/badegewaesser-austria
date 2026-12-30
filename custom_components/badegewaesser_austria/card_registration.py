@@ -3,23 +3,23 @@
 Follows the canonical community guide:
 https://community.home-assistant.io/t/developer-guide-embedded-lovelace-card-in-a-home-assistant-integration/974909
 
-Registration happens once per HA process, from `async_setup` — never from
-`async_setup_entry`. Doing it per entry would re-register the resource with a
-fresh `?v=` on every config entry, and the HA frontend answers that by
-reloading, which with two entries is an endless loop.
+One static path and one resource serve every entry, so registration belongs to
+the HA process, not to a bathing water: `async_setup` does it, and
+`async_setup_entry` only again after the last entry took the resource away.
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
 from homeassistant.components.http import (  # type: ignore[attr-defined,unused-ignore]
     StaticPathConfig,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.event import async_call_later
+from homeassistant.util.hass_dict import HassKey
 
 from .const import CARD_FILENAME, CARD_URL, CARD_VERSION
 
@@ -38,11 +38,9 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-# 60 ticks x 5 s = 5 minutes. Reaching the cap means Lovelace's resource
-# loader never flipped `loaded` — broken storage, a YAML-mode race, or changed
-# internals. One warning beats polling forever.
-_LOVELACE_LOAD_RETRY_MAX = 60
-_LOVELACE_LOAD_RETRY_INTERVAL_S = 5
+# One lock for every integration that carries this module, so the key is the
+# same in all of them. See _async_load_resources.
+_RESOURCES_LOCK: HassKey[asyncio.Lock] = HassKey("rz_lovelace_resources_lock")
 
 
 class JSModuleRegistration:
@@ -58,15 +56,16 @@ class JSModuleRegistration:
 
     async def async_register(self) -> None:
         """Serve the bundle, then register it if Lovelace is in storage mode."""
-        # `http` is a soft dependency through `after_dependencies`, and PHACC
-        # does not bootstrap it. Skipping is correct in tests and unreachable
+        # `http` is a soft dependency through `after_dependencies`, and the test
+        # package does not bootstrap it. Skipping is correct in tests and unreachable
         # in production, where http is always loaded.
         if getattr(self.hass, "http", None) is None:
             _LOGGER.debug("http component not available; skipping card registration")
             return
         await self._async_register_path()
         if self.lovelace is not None and self._is_storage_mode():
-            await self._async_wait_for_lovelace_resources()
+            await self._async_load_resources()
+            await self._async_register_module()
 
     def _is_storage_mode(self) -> bool:
         """Is Lovelace storing its own resources?
@@ -83,7 +82,7 @@ class JSModuleRegistration:
         )
 
     async def _async_register_path(self) -> None:
-        """Serve www/ at URL_BASE."""
+        """Serve the card bundle at CARD_URL."""
         card_path = Path(__file__).parent / "www" / CARD_FILENAME
         if not card_path.is_file():
             _LOGGER.error(
@@ -104,39 +103,22 @@ class JSModuleRegistration:
                 [StaticPathConfig(CARD_URL, str(card_path), True)]
             )
         except RuntimeError:
-            # "Already registered" is the expected result of a reload, not an
-            # error worth surfacing.
+            # The bundle is served at this path already, which is all this is
+            # for: a static path stays registered for the HA process.
             _LOGGER.debug("Static path already registered for %s", CARD_URL)
 
-    async def _async_wait_for_lovelace_resources(self) -> None:
-        """Poll until Lovelace's resource collection is loaded, then register."""
+    async def _async_load_resources(self) -> None:
+        """Have Lovelace read its stored resource list.
+
+        HA reads it only when a client first asks for it. Waiting for that
+        would give the first page opened after an update the old ``?v=`` URL,
+        and with it the old card. HA doesn't guard the read against a second one
+        at the same time: the later one puts the stored list back over
+        whatever the first caller has changed since, hence the lock.
+        """
         assert self.lovelace is not None
-        attempts = 0
-        unsub: Any = None
-
-        async def _check_loaded(_now: Any) -> None:
-            nonlocal attempts, unsub
-            # Clear the handle before doing any work, so an unregister during
-            # the wait cannot hold a drained scheduler slot.
-            unsub = None
-            assert self.lovelace is not None
-            if self.lovelace.resources.loaded:
-                await self._async_register_module()
-                return
-            attempts += 1
-            if attempts >= _LOVELACE_LOAD_RETRY_MAX:
-                _LOGGER.warning(
-                    "Lovelace resources never reported loaded after %d x %ds; "
-                    "giving up. Reload the integration once Lovelace is back.",
-                    _LOVELACE_LOAD_RETRY_MAX,
-                    _LOVELACE_LOAD_RETRY_INTERVAL_S,
-                )
-                return
-            unsub = async_call_later(
-                self.hass, _LOVELACE_LOAD_RETRY_INTERVAL_S, _check_loaded
-            )
-
-        await _check_loaded(0)
+        async with self.hass.data.setdefault(_RESOURCES_LOCK, asyncio.Lock()):
+            await self.lovelace.resources.async_get_info()
 
     async def _async_register_module(self) -> None:
         """Create or update this integration's Lovelace resource."""

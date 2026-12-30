@@ -65,8 +65,7 @@ jobs:
     # 2026-09-22, and already documented the same way in
     # evn-smartmeter-austria, which is private permanently.
     #
-    # This repo starts private and flips public at the 1.0.0 release, so the
-    # guard opens the gate automatically with no edit here.
+    # So a private copy of this repo skips the job.
     if: github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
@@ -80,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Login to ghcr.io
-        uses: docker/login-action@v4.7.0
+        uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -93,7 +92,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          # Pinned to 3.14 — PHACC 0.13.365 wraps HA core 2026.9.x, which
+          # Pinned to 3.14 — the HA core that pytest-homeassistant pins
           # requires Python >=3.14.2. This is the RUNTIME axis; the support
           # floor is 3.13 and lives in compile-floor-python above. The two
           # are deliberately different — see pyproject.toml's target-version
@@ -102,7 +101,7 @@ jobs:
       - name: Install uv
         # uv replaces pip for resolution + install: faster, cached, and
         # consistent with the local dev workflow (uv-built venvs).
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - name: Install dependencies
@@ -132,12 +131,11 @@ jobs:
     #
     # No separate guard for a stray backtick inside a Lit css/html template:
     # it ends the template early, and `vp check`'s type-check reports every
-    # shape of that (unknown property, syntax error), which the old regex
-    # guard could not, since it ended each template at the stray backtick.
+    # shape of that (unknown property, syntax error).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.23.2
         # Installs the global vp CLI, Node and npm (from devEngines), and
         # caches npm's store. Install runs as its own step below so the
         # lockfile is enforced explicitly.

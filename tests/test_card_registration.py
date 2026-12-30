@@ -8,15 +8,21 @@ distinguishes the two. Each branch gets a test.
 
 from __future__ import annotations
 
+import asyncio
+import importlib.util
+import sys
+from types import ModuleType
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from homeassistant.components.lovelace.resources import ResourceStorageCollection
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.badegewaesser_austria import card_registration
 from custom_components.badegewaesser_austria.card_registration import (
     JSModuleRegistration,
 )
@@ -34,7 +40,7 @@ VERSIONED_URL = f"{CARD_URL}?v={CARD_VERSION}"
 def make_lovelace(mode: str = "storage", items: list[dict[str, Any]] | None = None):
     """A stand-in for HA's LovelaceData with a storage resource collection."""
     resources = MagicMock()
-    resources.loaded = True
+    resources.async_get_info = AsyncMock()
     resources.async_items = MagicMock(return_value=list(items or []))
     resources.async_create_item = AsyncMock()
     resources.async_update_item = AsyncMock()
@@ -61,7 +67,7 @@ def attach(hass: HomeAssistant, lovelace: Any) -> None:
 
 
 async def test_registration_is_skipped_without_http(hass: HomeAssistant) -> None:
-    """PHACC does not bootstrap http, and production always has it.
+    """The bare test environment has no http; production always does.
 
     The guard exists so the test environment does not crash on a soft
     dependency; removing it turns every test that loads the integration red.
@@ -95,7 +101,7 @@ async def test_yaml_mode_writes_nothing(hass: HomeAssistant) -> None:
 
 
 async def test_matching_version_is_left_alone(hass: HomeAssistant) -> None:
-    """A no-op reload must not push a new URL at every browser session."""
+    """A restart on the same version must not rewrite the resource."""
     lovelace = make_lovelace(items=[{"id": "1", "url": VERSIONED_URL}])
     attach(hass, lovelace)
 
@@ -154,7 +160,7 @@ async def test_missing_bundle_logs_an_error(
 async def test_already_registered_path_is_not_an_error(
     hass: HomeAssistant,
 ) -> None:
-    """A reload re-registers the static path; that RuntimeError is expected."""
+    """Registering twice in one HA process raises; that is expected."""
     lovelace = make_lovelace()
     attach(hass, lovelace)
     hass.http.async_register_static_paths.side_effect = RuntimeError("already")
@@ -162,19 +168,90 @@ async def test_already_registered_path_is_not_an_error(
     await JSModuleRegistration(hass).async_register()  # must not raise
 
 
-async def test_unloaded_resources_are_retried(hass: HomeAssistant) -> None:
-    """Lovelace can still be loading when the integration sets up."""
-    lovelace = make_lovelace()
-    lovelace.resources.loaded = False
+# HA reads the stored resource list when a client first asks for it, so at
+# the end of a start it usually isn't loaded. The next two run against HA's
+# own collection, with the read made slow enough to overlap.
+
+
+def _stored_lovelace(
+    hass: HomeAssistant, hass_storage: dict[str, Any], *urls: str
+) -> ResourceStorageCollection:
+    """Install HA's own resource collection over a stored, still unread list."""
+    hass_storage["lovelace_resources"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": "lovelace_resources",
+        "data": {
+            "items": [
+                {"id": f"id{index}", "url": url, "type": "module"}
+                for index, url in enumerate(urls)
+            ]
+        },
+    }
+    resources = ResourceStorageCollection(hass, MagicMock())
+    read = resources.store._async_load
+
+    async def _slow_read() -> Any:
+        await asyncio.sleep(0.01)
+        return await read()
+
+    resources.store._async_load = _slow_read  # type: ignore[method-assign]
+    lovelace = MagicMock(spec_set=("resource_mode", "resources"))
+    lovelace.resource_mode = "storage"
+    lovelace.resources = resources
     attach(hass, lovelace)
+    return resources
 
-    with patch(
-        "custom_components.badegewaesser_austria.card_registration.async_call_later"
-    ) as later:
-        await JSModuleRegistration(hass).async_register()
 
-    assert later.called, "a not-yet-loaded collection must schedule a retry"
-    lovelace.resources.async_create_item.assert_not_called()
+def _sibling_registration(monkeypatch: pytest.MonkeyPatch, url: str) -> ModuleType:
+    """Load card_registration.py a second time, as another integration would."""
+    name = f"{card_registration.__name__}_sibling"
+    spec = importlib.util.spec_from_file_location(name, card_registration.__file__)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, name, module)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module, "CARD_URL", url)
+    return module
+
+
+async def test_register_loads_the_stored_list(
+    hass: HomeAssistant, hass_storage: dict[str, Any]
+) -> None:
+    """The first page opened after an update already gets the new URL."""
+    resources = _stored_lovelace(
+        hass, hass_storage, f"{CARD_URL}?v=0.0.0", "/other/card.js?v=1"
+    )
+
+    await JSModuleRegistration(hass).async_register()
+
+    assert [item["url"] for item in resources.async_items()] == [
+        f"{CARD_URL}?v={CARD_VERSION}",
+        "/other/card.js?v=1",
+    ]
+
+
+async def test_register_keeps_a_sibling_update(
+    hass: HomeAssistant,
+    hass_storage: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two integrations registering at the same moment both keep their URL."""
+    sibling_url = "/sibling/card.js"
+    resources = _stored_lovelace(
+        hass, hass_storage, f"{CARD_URL}?v=0.0.0", f"{sibling_url}?v=0.0.0"
+    )
+    sibling = _sibling_registration(monkeypatch, sibling_url)
+
+    await asyncio.gather(
+        JSModuleRegistration(hass).async_register(),
+        sibling.JSModuleRegistration(hass).async_register(),
+    )
+
+    assert [item["url"] for item in resources.async_items()] == [
+        f"{CARD_URL}?v={CARD_VERSION}",
+        f"{sibling_url}?v={CARD_VERSION}",
+    ]
 
 
 async def test_unregister_removes_the_resource(hass: HomeAssistant) -> None:
@@ -267,6 +344,44 @@ async def test_resource_survives_while_another_entry_remains(
         await hass.async_block_till_done()
 
     registration.return_value.async_unregister.assert_awaited_once()
+
+
+async def test_a_bathing_water_added_after_the_last_one_brings_the_card_back(
+    hass: HomeAssistant, hass_storage: dict[str, Any], config_entry: MockConfigEntry
+) -> None:
+    """Without a restart: `async_setup` doesn't run a second time."""
+    assert await async_setup_component(hass, "http", {})
+    resources = _stored_lovelace(hass, hass_storage)
+    await setup_entry(hass, config_entry)
+    assert [item["url"] for item in resources.async_items()] == [VERSIONED_URL]
+
+    await hass.config_entries.async_remove(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert resources.async_items() == []
+
+    again = MockConfigEntry(
+        domain=DOMAIN,
+        title="Neue Donau",
+        data={CONF_SITE_ID: "AT1300002200020010"},
+        unique_id="AT1300002200020010",
+    )
+    await setup_entry(hass, again)
+    assert [item["url"] for item in resources.async_items()] == [VERSIONED_URL]
+
+
+async def test_a_reload_does_not_register_the_card_again(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """The setup of an entry registers only what a removal took away."""
+    await setup_entry(hass, config_entry)
+
+    with patch(
+        "custom_components.badegewaesser_austria.JSModuleRegistration"
+    ) as registration:
+        assert await hass.config_entries.async_reload(config_entry.entry_id)
+        await hass.async_block_till_done()
+
+    registration.assert_not_called()
 
 
 async def test_websocket_command_answers_with_the_shipped_version(

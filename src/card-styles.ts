@@ -5,24 +5,25 @@ import { css } from "lit";
  *
  * Two-tier custom properties: HA Design System tokens on the outside (they
  * pierce the Shadow DOM, so themes apply automatically), domain-namespaced
- * tokens on the inside. Every namespaced token falls back to an HA token
- * rather than a bare value, so the card moves with the design system.
+ * tokens on the inside. Where HA has a matching token the namespaced one reads
+ * it, with a literal only as the fallback, so the card moves with the design
+ * system; the accent, track and scrim colours are the card's own.
  *
  * Watch for stray backticks inside this template. A backtick in a comment or
  * a class reference terminates the tagged template early, the rest parses as
  * JavaScript, the build still succeeds, and the card dies at module load.
- * CI greps for exactly that.
+ * Only the type-check in vp check reports it.
  */
 export const cardStyles = css`
   :host {
-    /* Required for light-dark() below to resolve against HA's active theme. */
-    color-scheme: light dark;
+    /* No color-scheme here. Home Assistant sets it on the document from the
+       active theme and light-dark() below resolves against that; declaring
+       "light dark" would hand the choice to the OS setting instead. */
 
     /* Brand accent. Deep lake teal rather than pool blue: Austrian bathing
        lakes read green-teal, and this hue also has to sit beside the success
-       green without being confusable with it. Validated, not eyeballed --
-       an earlier #0e7c6b was only delta-E 7.8 from --success-color in normal
-       vision, which is below the readable floor. #0a7ea4 measures 16.6. */
+       green without being confusable with it: it measures delta-E 16.6 from
+       --success-color in normal vision, where a greener teal fell below 8. */
     --bade-accent: #0a7ea4;
 
     /* Semantic states layered over HA's flat semantic colours, so a theme
@@ -67,7 +68,7 @@ export const cardStyles = css`
      ha-card's containing block, so ha-card's block-size: 100% resolves
      against this rule; without it the percentage computes to auto and the
      card paints over the card below. The two declarations only work as a
-     pair: ha-lovelace-card, references/gotchas.md.
+     pair.
      Gated on the layout HA sets on the card: "grid" in a sections view and
      its edit dialog, "panel" in a panel view. The add-card picker sets none
      and centres each preview in a tile as tall as the tallest one in its
@@ -136,6 +137,9 @@ export const cardStyles = css`
      Positioned, so the caption and the shading stay on it as it moves. */
   .hero-photo {
     position: relative;
+    /* A long name in a narrow card makes the caption taller than the photo.
+       Clipped here, or its fade darkens the update banner above. */
+    overflow: clip;
     transition: translate var(--hero-slide) ease-in-out;
   }
 
@@ -153,9 +157,10 @@ export const cardStyles = css`
   }
 
   /* The shading: black from the right edge dissolving towards the left on
-     the same eased curve as the band, and a soft vignette at the corners. Both are atmosphere; the contrast the
-     text needs comes from the band below, not from these. On the photo's
-     view, not the header, so it never darkens the map. */
+     the same eased curve as the band, and a soft vignette at the corners.
+     Both are atmosphere; the contrast the text needs comes from the band
+     below, not from these. On the photo's view, not the header, so it never
+     darkens the map. */
   .hero-photo::before {
     content: "";
     position: absolute;
@@ -613,18 +618,7 @@ export const cardStyles = css`
     text-align: right;
   }
 
-  /* Right-aligned, and deliberately so after a detour.
-
-     An earlier version tried to anchor the reading exactly over the newest
-     sample's dot. Exact anchoring is not achievable here: the newest sample
-     is always near the end of the axis (the season closes 31 August), so a
-     centred label at that position overflows the card and gets clipped. The
-     proportional-spacer approximation that avoided clipping landed about
-     60px short — too close to read as alignment, too far to read as an
-     anchor, i.e. it just looked like a mistake. The right edge reads as
-     deliberate.
-
-     Inline text rather than a flex row, like .hero-temperature: the row's
+  /* Inline text rather than a flex row, like .hero-temperature: the row's
      baseline then comes from the digits, which the grid lines up with the
      name's last line. Sized like the tiles' values below it. */
   .reading {
@@ -665,9 +659,10 @@ export const cardStyles = css`
 
   /* -- readings --------------------------------------------------------- */
 
-  /* Two by two at every width, and still no boxes: four readings in four
-     identical rounded tiles is the generic default and reads as a template.
-     Whitespace and the type scale carry the grid. */
+  /* Two by two on all but the narrowest card (see the end), and still no
+     boxes: four readings in four identical rounded tiles is the generic
+     default and reads as a template. Whitespace and the type scale carry the
+     grid. */
   .tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -801,31 +796,6 @@ export const cardStyles = css`
     color: var(--secondary-text-color);
   }
 
-  /* -- banners ---------------------------------------------------------- */
-
-  .version-banner {
-    display: flex;
-    align-items: center;
-    gap: var(--bade-gap);
-    padding: var(--ha-space-2, 8px) var(--bade-pad-x);
-    background: color-mix(in srgb, var(--bade-warn) 16%, transparent);
-    color: var(--primary-text-color);
-    font-size: var(--ha-font-size-s, 0.857rem);
-  }
-
-  .version-banner button {
-    margin-left: auto;
-    font: inherit;
-    color: var(--primary-text-color);
-    background: transparent;
-    border: 1px solid currentColor;
-    border-radius: var(--bade-radius-sm);
-    padding: 4px 10px;
-    cursor: pointer;
-    /* WCAG 2.5.8: the minimum target is 24px, and this one clears it. */
-    min-height: 24px;
-  }
-
   /* The table-view twin of the season track: every plotted value is also
      reachable as text, so a tooltip is never the only way to read one. Not
      display:none -- that would hide it from screen readers too. */
@@ -875,6 +845,45 @@ export const cardStyles = css`
     }
   }
 
+  /* Half a section on a phone, about 165px. Everything that shares a row
+     above goes one under the other here: two tiles leave 58px each, and
+     "Ausgezeichnet" alone takes 107. */
+  @container (max-width: 220px) {
+    .tiles,
+    .header {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .header {
+      grid-template-areas:
+        "title"
+        "temperature"
+        "meta";
+    }
+    .reading {
+      justify-self: start;
+    }
+    .header .sampled {
+      margin-inline-start: 0;
+    }
+    .closure {
+      flex-wrap: wrap;
+    }
+    /* Taller, so the caption's extra row stays clear of the round buttons. */
+    .hero-img {
+      min-height: 11rem;
+    }
+    .hero-caption {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "temperature"
+        "place";
+    }
+    .hero-temperature {
+      justify-self: start;
+    }
+  }
+
   /* WCAG 2.3.3. HA's own theme already collapses its animation-duration
      tokens under this query, but the card must not rely on the theme doing
      it -- a custom theme may not. */
@@ -887,8 +896,8 @@ export const cardStyles = css`
     }
   }
 
-  /* Windows High Contrast: keep the track readable when the theme colours
-     are replaced wholesale. */
+  /* Windows High Contrast drops the closure notice's fill; the border keeps
+     it visible. The track has its own rule in season-track.ts. */
   @media (forced-colors: active) {
     .closure {
       border: 1px solid CanvasText;

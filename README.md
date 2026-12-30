@@ -198,9 +198,9 @@ automation:
 - **The card says an entity isn't part of Badegewässer Austria.** The configured entity belongs to another integration. Pick a bathing water in the card editor; its picker only lists this integration's.
 - **All entities are unavailable.** The last fetch failed. Check Home Assistant's log for `badegewaesser_austria`. The integration retries on its own and slows down during a longer outage, so it recovers without help.
 - **The card says "No current data from AGES".** The last fetch failed, or none has worked since Home Assistant started. Check **Settings → Repairs**. If it lists an AGES outage, the fault is on their side and the data returns on its own. If it says the bathing water is missing, see the next entry. If there's neither, check that Home Assistant can reach the internet.
-- **A repair says my bathing water is missing from the AGES data.** AGES no longer lists that site. It may come back with the next update, or it may have been closed for good, in which case remove the entry.
+- **A repair says my bathing water is missing from the AGES data.** AGES no longer lists that site. If it comes back with a later update, the notice clears by itself. If it was closed for good, remove the entry.
 - **The temperature shows a dash.** That sample has no temperature. AGES reports `0` when nothing was measured, and the integration treats that as missing, not as 0 °C.
-- **The card looks out of date and offers to reload.** Your browser has an older copy of the card. Select **Reload**. If the offer comes back, clear the browser cache for your Home Assistant URL.
+- **The card says a newer version is installed.** Your browser still runs the old card. Select **Reload**. If the card then says the old one is still in the cache, clear the site data for Home Assistant in your browser, or reset the frontend cache in the app settings.
 - **Debug logging.** Add this to `configuration.yaml`, restart, and reproduce the problem:
 
   ```yaml

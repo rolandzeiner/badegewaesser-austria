@@ -1,9 +1,8 @@
 /**
  * Local mirror of the HA / Lovelace types this card actually uses.
  *
- * Replaces the `custom-card-helpers` dependency, which the portfolio dropped
- * in 2026-05: the package is effectively unmaintained and HA's bundled types
- * drift faster than its release cadence. Only the fields this card touches
+ * Kept by hand, since the `custom-card-helpers` package is effectively
+ * unmaintained and HA publishes no types. Only the fields this card touches
  * are declared; anything else is read with a cast at the call site.
  */
 
@@ -25,7 +24,7 @@ export interface HassEntity {
  * proves they are ours, and `translation_key` names which reading each one
  * is — which is stable, unlike an entity_id the user is free to rename.
  */
-export interface HassEntityRegistryDisplayEntry {
+interface HassEntityRegistryDisplayEntry {
   entity_id: string;
   device_id?: string;
   platform?: string;
@@ -36,7 +35,7 @@ export interface HassEntityRegistryDisplayEntry {
 }
 
 /** One device in `hass.devices`. */
-export interface HassDeviceRegistryEntry {
+interface HassDeviceRegistryEntry {
   id: string;
   name?: string;
   name_by_user?: string;
@@ -98,7 +97,7 @@ export interface LovelaceCardElement extends HTMLElement {
 }
 
 /** What `window.loadCardHelpers()` resolves to; only the one helper used. */
-export interface CardHelpers {
+interface CardHelpers {
   createCardElement(config: LovelaceCardConfig): LovelaceCardElement;
 }
 
@@ -132,7 +131,7 @@ declare global {
 }
 
 /** One descriptor in `window.customCards`. */
-export interface CustomCardEntry {
+interface CustomCardEntry {
   type: string;
   name: string;
   description?: string;

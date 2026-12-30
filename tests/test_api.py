@@ -74,7 +74,7 @@ def make_session(*bodies: bytes, status: int = 200) -> MagicMock:
 
 
 def test_api_module_imports_nothing_from_home_assistant() -> None:
-    """api.py may import only the standard library and aiohttp.
+    """Neither Home Assistant nor the rest of the package, at any depth.
 
     A relative import counts as a violation too: const.py imports Home
     Assistant for its User-Agent, so `from .const import …` would pull HA
@@ -120,9 +120,8 @@ def test_accept_encoding_is_not_pinned() -> None:
 
     Setting it here REPLACES aiohttp's own offer rather than extending it, so
     the well-meant `{"Accept-Encoding": "gzip"}` is a downgrade from the
-    `gzip, deflate, zstd` aiohttp sends by default on Python 3.14. Several
-    repos in this portfolio carry exactly that bug. Asserting the ABSENCE is
-    the only way a future "optimisation" trips CI.
+    `gzip, deflate, zstd` aiohttp sends by default on Python 3.14. Asserting
+    the ABSENCE is the only way a future "optimisation" trips CI.
     """
     assert "Accept-Encoding" not in base_request_headers(USER_AGENT)
     assert "accept-encoding" not in {
@@ -235,17 +234,6 @@ async def test_changed_document_is_reparsed() -> None:
 
     assert second is not None
     assert second[NORMAL].name == "Umbenannter See"
-
-
-async def test_reset_cache_forces_a_reparse() -> None:
-    """Clearing the digest makes the next identical fetch parse again."""
-    body = fixture_bytes()
-    client = BadegewaesserClient(make_session(body, body), USER_AGENT)
-
-    await client.async_fetch()
-    client.reset_cache()
-
-    assert await client.async_fetch() is not None
 
 
 # --- transport errors ------------------------------------------------------

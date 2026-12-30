@@ -13,7 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.badegewaesser_austria.const import (
     CONF_SCAN_INTERVAL_SEASON_HOURS,
@@ -40,7 +40,7 @@ async def test_setup_and_unload(
 async def test_setup_registers_the_device(
     hass: HomeAssistant, config_entry: MockConfigEntry
 ) -> None:
-    """One device per bathing water, present before any entity reports state."""
+    """One device per bathing water, named after it."""
     await setup_entry(hass, config_entry)
 
     device = dr.async_get(hass).async_get_device_by_identifier(
@@ -63,6 +63,24 @@ async def test_unreachable_upstream_gives_config_entry_not_ready(
     await hass.async_block_till_done()
 
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
+    # The cause once, not one sentence inside another.
+    assert config_entry.reason is not None
+    assert config_entry.reason.count("AGES") == 1
+    assert "request timed out" in config_entry.reason
+    assert config_entry.error_reason_translation_key == "cannot_connect"
+
+
+async def test_unreadable_document_is_not_reported_as_unreachable(
+    hass: HomeAssistant, config_entry: MockConfigEntry, session: MagicMock
+) -> None:
+    """The retry notice names the cause the fetch found."""
+    _in_flight(session, b"<html>")
+
+    config_entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert config_entry.error_reason_translation_key == "malformed_payload"
 
 
 async def test_second_entry_does_not_refetch(
@@ -146,8 +164,7 @@ async def test_a_restart_makes_one_request_for_every_entry(
 ) -> None:
     """Entries set up at once share the fetch the first one starts.
 
-    Each used to find no snapshot yet and fetch on its own: six entries
-    made six requests for the same document, twenty would have made twenty.
+    On its own, each would find no snapshot yet and fetch the same document.
     """
     _in_flight(session, document)
 
@@ -174,8 +191,8 @@ async def test_an_options_change_applies_the_new_interval_at_once(
 ) -> None:
     """The reload an options change triggers must carry the new cadence.
 
-    Before 2026-09-23 the interval was only recomputed after a poll, so the
-    new value waited out one more cycle at the old one.
+    Recomputed only after a poll, the new value would wait out one more cycle
+    at the old one.
     """
     with patch(
         "custom_components.badegewaesser_austria.coordinator.is_monitoring_window",
@@ -229,7 +246,7 @@ async def test_missing_site_raises_a_repair_and_still_loads(
     Deliberately NOT a ConfigEntryError: the site might be back next refresh
     (a partial document) or gone for good (decommissioned). Loading anyway
     means the entities go unavailable and recover on their own, while the
-    repair issue tells the user which of the two it is and what to do.
+    repair issue names both causes and says what to do.
     """
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -297,6 +314,42 @@ async def test_repair_is_cleared_when_the_site_returns(
     await hass.async_block_till_done()
 
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+
+
+async def test_repair_clears_by_itself_when_a_poll_brings_the_site_back(
+    hass: HomeAssistant, config_entry: MockConfigEntry
+) -> None:
+    """No reload or restart needed: the next poll with the site is enough."""
+    coordinator = await async_get_coordinator(hass)
+    await coordinator.async_refresh()
+    complete = coordinator.data
+    coordinator.data = {
+        key: site for key, site in complete.items() if key != NORMAL_SITE_ID
+    }
+    await setup_entry(hass, config_entry)
+    issue_id = f"site_missing_{config_entry.entry_id}"
+
+    with patch.object(
+        hass.config_entries, "async_reload", wraps=hass.config_entries.async_reload
+    ) as reload_entry:
+        # A poll that still lacks the site changes nothing.
+        coordinator.async_set_updated_data(dict(coordinator.data))
+        await hass.async_block_till_done()
+        assert reload_entry.call_count == 0
+        assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is not None
+
+        coordinator.async_set_updated_data(complete)
+        await hass.async_block_till_done()
+        coordinator.async_set_updated_data(dict(complete))
+        await hass.async_block_till_done()
+
+    assert reload_entry.call_count == 1
+    assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
+    device = dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, NORMAL_SITE_ID), config_entry.entry_id
+    )
+    assert device is not None
+    assert device.name == "Naturbadesee Königsdorf"
 
 
 async def test_removing_the_entry_clears_its_repair(hass: HomeAssistant) -> None:

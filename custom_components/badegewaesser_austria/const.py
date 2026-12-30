@@ -15,8 +15,8 @@ from homeassistant.const import __version__ as _HA_VERSION
 DOMAIN: Final = "badegewaesser_austria"
 
 # Single source of truth for the version. `manifest.json` is read at import
-# time so there is exactly one place to edit on a release: bump the manifest
-# and `src/const.ts`, and everything Python-side follows.
+# time, so the manifest is the one place to edit on the Python side. The card
+# has its own, `src/const.ts`.
 _MANIFEST: Final[dict[str, str]] = json.loads(
     (Path(__file__).parent / "manifest.json").read_text(encoding="utf-8")
 )
@@ -35,9 +35,8 @@ CARD_VERSION: Final[str] = INTEGRATION_VERSION
 
 CARD_FILENAME: Final = "badegewaesser-austria-card.js"
 
-# Serving the `www` subdirectory itself keeps the public URL flat — the card
-# lives at /badegewaesser_austria/<file>, with no /www segment leaking into a
-# URL users will see in their Lovelace resources list.
+# The bundle is served as one file, so no /www segment shows up in the URL
+# users see in their Lovelace resources list.
 URL_BASE: Final = f"/{DOMAIN}"
 CARD_URL: Final = f"{URL_BASE}/{CARD_FILENAME}"
 
@@ -68,13 +67,9 @@ USER_AGENT: Final = (
 #
 #   Conditional GET: DO NOT IMPLEMENT IT. There is no usable conditional GET
 #   here, and this is the one measurement on this endpoint that is easy to get
-#   wrong, because the tooling actively disagrees.
-#
-#   `api-polling/scripts/probe_endpoint.py` reports
-#       Conditional GET: verdict WORKS, If-Mod-Since -> 304: True
-#   and recommends storing the validator. That verdict is an artefact of the
-#   probe's own timing: all seven of its requests land inside one regeneration
-#   window, so of course the 304 fires.
+#   wrong: a probe that sends a few requests in a row does get its 304. That
+#   is an artefact of its timing, since all of them land inside one
+#   regeneration window.
 #
 #   What is actually happening: the typo3temp file is REGENERATED EVERY ~10
 #   MINUTES whether or not anything changed. Measured here on 2026-09-22:
@@ -97,13 +92,12 @@ USER_AGENT: Final = (
 #   it is serialised as a STRING (`"VERSION":"121625"`), not an int.
 #
 #   The only honest change signal is a content hash of the payload with
-#   VERSION stripped (api-polling §5). That saves the parse of a 312 KB
+#   VERSION stripped. That saves the parse of a 312 KB
 #   document, the storage writes and the state churn — NOT bytes. 24 KB
 #   arrives either way, which is fine at this cadence.
 #
-#   Re-probe with api-polling/scripts/probe_endpoint.py before changing any of
-#   the above — but read this whole block first, because the probe alone will
-#   tell you to add the validator back.
+#   Measure again before changing any of the above, over more than ten
+#   minutes.
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
@@ -117,16 +111,13 @@ USER_AGENT: Final = (
 #    Kalenderjahres."
 #   https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20006509
 #
-# This was 15 May - 30 September until 2026-09-22, which is the GERMAN
-# definition (BadegewVO) applied to an Austrian integration by mistake. The
-# visible symptom was the card cheerfully reporting "Badesaison läuft" on
-# 22 September, five weeks after the last sample of the year.
+# Not to be confused with the GERMAN definition (BadegewVO), 15 May to
+# 30 September.
 #
 # The live document corroborates the statute almost exactly: of 1362 samples,
 # ZERO fall after 31 August, and exactly 260 fall before 15 June — one per
 # bathing water, which is the pre-season sample Anlage 3 requires ("Kurz vor
-# Beginn jeder Badesaison ist eine Probenahme vorzunehmen"). The data was
-# saying this all along.
+# Beginn jeder Badesaison ist eine Probenahme vorzunehmen").
 SEASON_START_MONTH: Final = 6
 SEASON_START_DAY: Final = 15
 SEASON_END_MONTH: Final = 8
@@ -139,7 +130,7 @@ SEASON_END_DAY: Final = 31
 #
 # Deliberately a second window rather than reusing the one above. The two
 # answer different questions — "may one swim" versus "can the data move" — and
-# collapsing them is what produced the bug: either the sensor lies in
+# collapsing them breaks one or the other: either the sensor lies in
 # September, or the poll sleeps through the pre-season sample. Both end on
 # 31 August, and both are justified above rather than chosen.
 MONITORING_START_MONTH: Final = 5
@@ -172,8 +163,8 @@ DEFAULT_SCAN_INTERVAL_SEASON_HOURS: Final = 6
 # never faster than the season's own interval, if that is set longer.
 LATE_RESULTS_POLL_HOURS: Final = 24
 
-# From 1 October to 14 May there is NO poll at all: the next one is scheduled
-# for the day the monitoring window opens. Nothing in the document moves in
+# From 1 October to 14 May there is NO poll at all, apart from retries after a
+# failed one: the next is scheduled for the day the monitoring window opens. Nothing in the document moves in
 # those months except the annual rating, and when that appears was checked on
 # 2026-09-24 against the Wayback Machine's copies of the document:
 #   25 Nov 2020  QUALITAET_2020 still empty      12 May 2025  QUALITAET_2024 filled
@@ -189,9 +180,9 @@ LATE_RESULTS_POLL_HOURS: Final = 24
 # After months asleep, every install's phase would otherwise be the same.
 WAKE_SPREAD_SECONDS: Final = DEFAULT_SCAN_INTERVAL_SEASON_HOURS * 3600
 
-# While polling sleeps, a config flow or an entry setup still refetches a
-# snapshot older than this, so a bathing water added in winter starts from
-# today's document. Only user actions trigger it.
+# A config flow or an entry setup refetches a snapshot older than this, also
+# while polling sleeps, so a bathing water added in winter starts from today's
+# document. Only user actions trigger it.
 MAX_SNAPSHOT_AGE_HOURS: Final = 24
 
 # Enforced in the coordinator, not only in the options-flow hints — a user
@@ -237,27 +228,6 @@ RATING_STATES: Final = {
     "C": "sufficient",
     "D": "poor",
 }
-
-# The per-sample `A` field, distinct from the annual class above, is published
-# as the raw integer because the available sources disagree about what it
-# means and none of them is AGES documentation:
-#
-#   * Observed in the live document: 1 (1282x), 2 (73x), 3 (7x). No 4.
-#   * The AGES per-site page legend shows THREE per-measurement categories —
-#     "Ausgezeichnete", "Gute" and "Mangelhafte Badegewässerqualität".
-#   * A third-party Home Assistant tutorial (zeitwesentech.com, 2026) states
-#     "1=Ausgezeichnet, 4=Baden verboten", i.e. a FOUR-level scale.
-#
-# Three categories or four, and no authority for the middle values. A 4 may
-# simply never have occurred — TGESPERRT is "0" on all 260 sites, so nothing
-# is currently prohibited. Publishing the number AGES publishes is the only
-# option here that cannot be wrong; translating it into words would mean
-# picking a side in a disagreement this integration cannot settle.
-#
-# The same tutorial independently corroborates D = sample date, S = Sichttiefe
-# in metres, E = intestinal enterococci and E_C = E. coli, which is a useful
-# second source for the field meanings this parser relies on.
-SAMPLE_ASSESSMENT_IS_UNDOCUMENTED: Final = True
 
 # On-screen attribution. CC BY 3.0 AT asks for attribution "in the manner
 # specified by the author"; naming AGES and the licence does that, and AGES is

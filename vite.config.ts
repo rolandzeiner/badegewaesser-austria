@@ -1,12 +1,14 @@
 // One config for the whole card toolchain under Vite+ (`vp`): build (Vite 8
 // library mode on Rolldown), test (Vitest), lint + type-check (Oxlint with
-// tsgolint) and format (Oxfmt). Replaces rolldown.config.mjs.
+// tsgolint) and format (Oxfmt).
 //
 // Decorators are deliberately not configured here. Rolldown reads
 // tsconfig.json itself and turns on Lit's legacy (experimental) decorators
 // from it, so there is only one copy of those settings; the card suite
 // catches a regression.
 import { defineConfig } from "vite-plus";
+
+import stripCssComments from "./scripts/strip-css-comments.mjs";
 
 // MUST be a legal comment — `/*! ... */`, not `//`. The minifier strips
 // ordinary comments including a `//` banner, silently; the only way to notice
@@ -17,9 +19,12 @@ const banner =
 
 // Dev vs prod comes from Vite's mode, not from a watch env var: `npm run dev`
 // passes `--mode development`, a plain `vp build` is production.
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const dev = mode === "development";
   return {
+    // Lit css templates are string data to the minifier, so their comments
+    // and indentation would ship. Production builds only.
+    plugins: [command === "build" && !dev && stripCssComments()].filter(Boolean),
     build: {
       // Library mode: one ES module, no index.html, no hashed file name.
       // One card, one entrypoint, one bundle.
@@ -43,13 +48,9 @@ export default defineConfig(({ mode }) => {
           // Set on the Rolldown output, not `build.minify`: Vite's library
           // mode skips whitespace minification for ES output.
           //
-          // Keep console.* — do NOT flip dropConsole to true. The card's
-          // console calls are its only client-side failure signal: most sit
-          // in catch blocks, where dropping the call turns a caught error
-          // into a silent one, and the console.info version banner is how
-          // you confirm which bundle the browser actually loaded. Rolldown's
-          // dropConsole is all-or-nothing, so keeping warn/error means
-          // keeping everything.
+          // Keep console.* — do NOT flip dropConsole to true, which is
+          // all-or-nothing. The card's console calls sit in catch blocks,
+          // where dropping them turns a caught error into a silent one.
           minify: dev ? false : { compress: { dropConsole: false }, mangle: true, codegen: true },
         },
       },
@@ -60,7 +61,7 @@ export default defineConfig(({ mode }) => {
       embeddedLanguageFormatting: "off",
       // Format the card source only. The bundle is build output, tests/ is
       // the Python suite (its JSON fixture is AGES data as served), and
-      // Markdown, YAML and TOML keep their hand formatting.
+      // Markdown, TOML and the workflows keep their hand formatting.
       ignorePatterns: [
         "custom_components/**",
         "tests/**",
@@ -83,7 +84,7 @@ export default defineConfig(({ mode }) => {
         "typescript/no-unnecessary-type-assertion": "error",
         "eslint/no-shadow": "error",
         "unicorn/no-array-sort": "error",
-        // Test hygiene, from the vitest plugin enabled below: a committed
+        // Test hygiene, from the vitest plugin enabled above: a committed
         // .only or .skip quietly drops tests, a test without an assertion
         // passes whatever the code does, and a duplicate title makes a
         // failure ambiguous to read.
@@ -98,8 +99,8 @@ export default defineConfig(({ mode }) => {
         // expect(value, message) is Vitest API; the rule's default of one
         // argument is Jest's.
         "vitest/valid-expect": ["error", { maxArgs: 2 }],
-        // On by default with the plugin; wants a type on every vi.fn().
-        // About 60 untyped mocks across the portfolio, no bug behind any.
+        // On by default with the plugin; wants a type on every vi.fn(),
+        // which has no bug behind it here.
         "vitest/require-mock-type-parameters": "off",
       },
       // typeCheck makes `vp check` report tsc's errors (strict tsconfig

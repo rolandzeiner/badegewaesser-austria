@@ -16,6 +16,7 @@ from homeassistant.config_entries import (
     ConfigFlowResult,
     OptionsFlow,
 )
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
@@ -60,6 +61,25 @@ def _format_distance(metres: float, language: str) -> str:
     km = metres / 1000
     text = f"{km:.1f}" if km < 10 else f"{km:.0f}"
     return f"{text.replace('.', ',')} km" if language.startswith("de") else f"{text} km"
+
+
+@callback
+def _save_and_reload(hass: HomeAssistant, entry: ConfigEntry, **changes: Any) -> None:
+    """Write the entry and have it reloaded exactly once.
+
+    The update listener from __init__.py reloads after a write, so a reload
+    from here next to it would be a second one. It stays quiet in two cases,
+    and the dialog would then say "saved" while the entry stays as it was:
+
+    - The setup had failed: the listener exists only after a successful one.
+      Look for it before the write, whose reload removes it.
+    - Nothing changed, for example when the settings are confirmed as they
+      are to try again.
+    """
+    has_listener = bool(entry.update_listeners)
+    changed = hass.config_entries.async_update_entry(entry, **changes)
+    if not (has_listener and changed):
+        hass.config_entries.async_schedule_reload(entry.entry_id)
 
 
 def _site_label(site: BathingSite) -> str:
@@ -191,11 +211,8 @@ class BadegewaesserConfigFlow(ConfigFlow, domain=DOMAIN):
         if not home_lat and not home_lon:
             return self.async_abort(reason="no_home_location")
 
-        # Sites whose position upstream does not have are excluded rather than
-        # ranked. One of the 260 ships "0"/"0", and taken literally that is
-        # Null Island — roughly 5000 km away, which would make it the single
-        # most distant entry rather than an obviously broken one. The parser
-        # already turned it into None; this is where that pays off.
+        # A site without a position can't be ranked. The one AGES ships as
+        # "0"/"0" has a fallback in api.py; this covers any later one.
         located = [
             site
             for site in sites.values()
@@ -253,9 +270,9 @@ class BadegewaesserConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="unknown_site")
 
         await self.async_set_unique_id(site_id)
-        # `reload_on_update=False` keeps a single reload owner: the update
-        # listener in __init__.py. Pairing this with a reloading flow method is
-        # deprecated in HA 2026.6 and a hard error in 2026.12.
+        # Without `updates` nothing reloads anyway. The flag keeps it that way
+        # if some are ever passed: the update listener in __init__.py is the
+        # single reload owner.
         self._abort_if_unique_id_configured(reload_on_update=False)
         return self.async_create_entry(title=site.name, data={CONF_SITE_ID: site_id})
 
@@ -273,10 +290,11 @@ class BadegewaesserOptionsFlow(OptionsFlow):
     ) -> ConfigFlowResult:
         """Show and store the in-season interval.
 
-        The only one left: outside the season the schedule is fixed, daily
+        The only setting: outside the season the schedule is fixed, daily
         through September and then nothing until 15 May (see const.py).
         """
         if user_input is not None:
+            _save_and_reload(self.hass, self.config_entry, options=user_input)
             return self.async_create_entry(data=user_input)
 
         options = self.config_entry.options

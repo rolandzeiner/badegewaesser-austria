@@ -13,7 +13,7 @@ from typing import Any
 
 from homeassistant.components.diagnostics import REDACTED
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.badegewaesser_austria.diagnostics import (
     async_get_config_entry_diagnostics,
@@ -59,10 +59,8 @@ async def test_coordinator_block_reports_counts_not_payloads(
     assert isinstance(block["content_digest"], str)
     assert block["upstream_version"] == "121625"
     assert "in_season" in block
-    # The decoded size. It was labelled `last_wire_bytes` until 2026-09-23,
-    # which overstated the gzip transfer thirteen-fold.
+    # The decoded size, not the gzip transfer.
     assert block["last_payload_bytes"] == len(document)
-    assert "last_wire_bytes" not in block
 
 
 async def test_conditional_get_absence_is_stated(

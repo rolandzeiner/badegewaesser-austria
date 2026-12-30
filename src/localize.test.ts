@@ -21,9 +21,8 @@ describe("localize", () => {
     expect(localize("card.no_samples", "fi")).toBe("No samples yet this season");
   });
 
-  it("falls back per key, not per catalogue", () => {
-    // A missing string in one translation must show English, not an empty
-    // label — the failure mode that looks like a rendering bug.
+  it("shows the key itself for a string no catalogue has", () => {
+    // Not an empty label, which would look like a rendering bug.
     expect(localize("card.no_such_key", "de")).toBe("card.no_such_key");
   });
 
@@ -32,8 +31,8 @@ describe("localize", () => {
   });
 
   it("substitutes every occurrence of a placeholder", () => {
-    expect(localize("version.mismatch", "en", { card: "1.0.0", integration: "1.1.0" })).toBe(
-      "This card is out of date (1.0.0 instead of 1.1.0).",
-    );
+    // No string repeats a placeholder today; an unknown key comes back as its
+    // own template, which is enough to test the substitution.
+    expect(localize("{name}, {name}", "en", { name: "Lunzer See" })).toBe("Lunzer See, Lunzer See");
   });
 });

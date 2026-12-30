@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from homeassistant.const import ATTR_LATITUDE, ATTR_LONGITUDE
 from homeassistant.core import HomeAssistant, State
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.badegewaesser_austria.const import (
     ATTRIBUTION,
@@ -187,10 +187,10 @@ async def test_attribution_is_on_every_entity(
         assert state.attributes["attribution"] == ATTRIBUTION
 
 
-async def test_entities_go_unavailable_only_when_the_fetch_fails(
+async def test_entities_go_unavailable_when_the_fetch_fails(
     hass: HomeAssistant, config_entry: MockConfigEntry, session: MagicMock
 ) -> None:
-    """Unavailable means "we could not find out" — nothing else."""
+    """Unavailable means "we could not find out"."""
     from custom_components.badegewaesser_austria.coordinator import (
         async_get_coordinator,
     )
