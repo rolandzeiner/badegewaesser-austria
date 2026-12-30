@@ -364,7 +364,10 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
         older than the cadence: this coordinator outlives its entries (see
         `async_unload_entry`), so removing the last bathing water and adding
         one back weeks later would otherwise serve the snapshot from whenever
-        polling stopped until the next scheduled poll.
+        polling stopped until the next scheduled poll. After a failed refresh
+        it fetches as well, however young the snapshot is: answering "failed"
+        from memory kept setups and the config flow from ever reaching a
+        service that was back.
 
         A caller that arrives while that fetch is under way joins it rather
         than starting its own. Home Assistant sets up every entry of a domain
@@ -379,8 +382,8 @@ class BadegewaesserCoordinator(DataUpdateCoordinator[SiteMap]):
         fetch = self._fresh_fetch
         # A finished fetch is not one to join: the next caller decides afresh.
         if fetch is None or fetch.done():
-            if self.data and not self._snapshot_is_stale():
-                return self.last_update_success
+            if self.data and self.last_update_success and not self._snapshot_is_stale():
+                return True
             fetch = self._fresh_fetch = self.hass.async_create_task(
                 self.async_refresh(), f"{DOMAIN} readiness fetch"
             )

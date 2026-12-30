@@ -577,6 +577,31 @@ async def test_ensure_fresh_reports_a_failed_fetch(hass: HomeAssistant) -> None:
     assert not await coordinator.async_ensure_fresh()
 
 
+async def test_ensure_fresh_asks_again_after_a_failed_refresh(
+    hass: HomeAssistant,
+) -> None:
+    """A young snapshot must not stand in for asking a service that is back.
+
+    One timeout used to be enough: until the snapshot went stale, hours later,
+    every reload and every attempt to add a bathing water was told AGES can't
+    be reached, without a request.
+    """
+    session = make_session(fixture_bytes(), fixture_bytes())
+    coordinator = build_coordinator(hass, session)
+    assert await coordinator.async_ensure_fresh()
+    answer = session.get
+    session.get = MagicMock(side_effect=TimeoutError)
+    await coordinator.async_refresh()
+    assert not coordinator.last_update_success
+
+    assert not await coordinator.async_ensure_fresh()
+    assert session.get.call_count == 2
+
+    session.get = answer
+    assert await coordinator.async_ensure_fresh()
+    assert answer.call_count == 2
+
+
 # --- backoff ---------------------------------------------------------------
 
 
