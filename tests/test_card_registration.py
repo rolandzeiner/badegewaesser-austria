@@ -163,11 +163,12 @@ async def test_already_registered_path_is_not_an_error(
     hass: HomeAssistant,
 ) -> None:
     """Registering twice in one HA process raises; that is expected."""
-    lovelace = make_lovelace()
-    attach(hass, lovelace)
+    attach(hass, make_lovelace())
     hass.http.async_register_static_paths.side_effect = RuntimeError("already")
 
-    await JSModuleRegistration(hass).async_register()  # must not raise
+    await JSModuleRegistration(hass).async_register_path()  # must not raise
+
+    hass.http.async_register_static_paths.assert_awaited_once()
 
 
 # HA reads the stored resource list when a client first asks for it, so at
