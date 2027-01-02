@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import importlib.util
 import sys
+from http import HTTPStatus
 from types import ModuleType
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -21,6 +22,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.typing import ClientSessionGenerator
 
 from custom_components.badegewaesser_austria import card_registration
 from custom_components.badegewaesser_austria.card_registration import (
@@ -74,7 +76,7 @@ async def test_registration_is_skipped_without_http(hass: HomeAssistant) -> None
     """
     hass.http = None  # type: ignore[assignment]
     registration = JSModuleRegistration(hass)
-    await registration.async_register()  # must not raise
+    await registration.async_register_path()  # must not raise
 
 
 async def test_storage_mode_creates_the_resource(hass: HomeAssistant) -> None:
@@ -152,7 +154,7 @@ async def test_missing_bundle_logs_an_error(
         "custom_components.badegewaesser_austria.card_registration.Path.is_file",
         return_value=False,
     ):
-        await JSModuleRegistration(hass).async_register()
+        await JSModuleRegistration(hass).async_register_path()
 
     assert "card bundle missing" in caplog.text.lower()
 
@@ -289,6 +291,7 @@ async def test_setup_registers_immediately_when_hass_is_running(
     with patch(
         "custom_components.badegewaesser_austria.JSModuleRegistration"
     ) as registration:
+        registration.return_value.async_register_path = AsyncMock()
         registration.return_value.async_register = AsyncMock()
         assert await async_setup_component(hass, DOMAIN, {})
         await hass.async_block_till_done()
@@ -299,14 +302,16 @@ async def test_setup_registers_immediately_when_hass_is_running(
 async def test_setup_defers_registration_until_hass_has_started(
     hass: HomeAssistant,
 ) -> None:
-    """`after_dependencies` is soft ordering, so frontend may not be up yet."""
+    """`after_dependencies` is soft ordering, so the resource waits; the bundle doesn't."""
     hass.set_state(CoreState.starting)
     with patch(
         "custom_components.badegewaesser_austria.JSModuleRegistration"
     ) as registration:
+        registration.return_value.async_register_path = AsyncMock()
         registration.return_value.async_register = AsyncMock()
         assert await async_setup_component(hass, DOMAIN, {})
         await hass.async_block_till_done()
+        registration.return_value.async_register_path.assert_awaited_once()
         registration.return_value.async_register.assert_not_awaited()
 
         hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
@@ -402,3 +407,21 @@ async def test_websocket_command_answers_with_the_shipped_version(
 
     assert response["success"] is True
     assert response["result"] == {"version": CARD_VERSION}
+
+
+async def test_the_bundle_is_served_while_ha_is_starting(
+    hass: HomeAssistant, hass_client_no_auth: ClientSessionGenerator
+) -> None:
+    """HA's web server answers before the started event, so the path must too.
+
+    The resource of the last run already sends every dashboard to the bundle,
+    and a page asks for it once: a 404 leaves the card out until a reload.
+    """
+    hass.set_state(CoreState.starting)
+    assert await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, DOMAIN, {})
+    client = await hass_client_no_auth()
+
+    response = await client.get(CARD_URL)
+
+    assert response.status == HTTPStatus.OK

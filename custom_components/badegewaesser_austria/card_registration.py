@@ -55,14 +55,7 @@ class JSModuleRegistration:
             self.lovelace = self.hass.data.get("lovelace")
 
     async def async_register(self) -> None:
-        """Serve the bundle, then register it if Lovelace is in storage mode."""
-        # `http` is a soft dependency through `after_dependencies`, and the test
-        # package does not bootstrap it. Skipping is correct in tests and unreachable
-        # in production, where http is always loaded.
-        if getattr(self.hass, "http", None) is None:
-            _LOGGER.debug("http component not available; skipping card registration")
-            return
-        await self._async_register_path()
+        """Register the bundle as a resource if Lovelace is in storage mode."""
         if self.lovelace is not None and self._is_storage_mode():
             await self._async_load_resources()
             await self._async_register_module()
@@ -81,8 +74,18 @@ class JSModuleRegistration:
             for attr in ("resource_mode", "mode")
         )
 
-    async def _async_register_path(self) -> None:
-        """Serve the card bundle at CARD_URL."""
+    async def async_register_path(self) -> None:
+        """Serve the card bundle at CARD_URL.
+
+        Called from `async_setup`, never from the started event: a page asks
+        for the bundle once, and a 404 leaves the card out until a reload.
+        """
+        # `http` is a soft dependency through `after_dependencies`, and the test
+        # package does not bootstrap it. Skipping is correct in tests and unreachable
+        # in production, where http is always loaded.
+        if getattr(self.hass, "http", None) is None:
+            _LOGGER.debug("http component not available; not serving the card")
+            return
         card_path = Path(__file__).parent / "www" / CARD_FILENAME
         if not card_path.is_file():
             _LOGGER.error(
